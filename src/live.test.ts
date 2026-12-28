@@ -1,7 +1,8 @@
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
-import { cells, liveDecorations } from "./live";
+import { liveDecorations } from "./live";
+import { cells, properties, spans } from "./markdown";
 
 /** The document as it reads once the decorations hide or replace markup. */
 function visible(doc: string, cursor?: number) {
@@ -28,7 +29,7 @@ describe("live preview", () => {
   });
   it("leaves code blocks and brackets alone", () => {
     const doc = "```\n[[x]] **y**\n```\n`[[z]]` [w]";
-    expect(visible(doc)).toBe("```\n[[x]] **y**\n```\n[[z]] [w]");
+    expect(visible(doc)).toBe("\n[[x]] **y**\n\n[[z]] [w]");
   });
   it("renders a table until the cursor enters it", () => {
     const doc = "x\n\n| a | [[b]] |\n|---|---|\n| 1 | 2 |\n";
@@ -37,5 +38,24 @@ describe("live preview", () => {
   });
   it("splits cells with escaped pipes", () => {
     expect(cells("| a \\| b | c |")).toEqual(["a | b", "c"]);
+  });
+
+  it("turns frontmatter into properties, and rules and lists into drawings", () => {
+    const doc = "---\ntipo: regla\n---\n- a\n- [x] b\n\n***\n> [!note] hola";
+    expect(visible(doc)).not.toMatch(/---|\[x\]|\*\*\*|\[!note\]|^- /m);
+  });
+});
+
+describe("parsers", () => {
+  it("reads scalar and list properties", () => {
+    expect(properties('tipo: "regla"\ntags: [a, b]\nlista:\n  - x\n  - y')).toEqual([
+      { key: "tipo", values: ["regla"], list: false },
+      { key: "tags", values: ["a", "b"], list: true },
+      { key: "lista", values: ["x", "y"], list: true },
+    ]);
+  });
+  it("splits inline formatting in a cell", () => {
+    expect(spans("a **b** `c` [[d|e]]").map((x) => `${x.kind}:${x.text}`))
+      .toEqual(["text:a ", "strong:b", "text: ", "code:c", "text: ", "link:e"]);
   });
 });
