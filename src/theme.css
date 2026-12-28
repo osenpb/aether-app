@@ -1,0 +1,31 @@
+/* Colours and type, taken from the user's Obsidian snippet "noto".
+   Everything visual reads these variables: change them here to restyle Aether. */
+@font-face { font-family: "Outfit"; font-weight: 100 900; src: url("./fonts/Outfit.ttf") format("truetype"); }
+
+:root {
+  color-scheme: dark;
+  --bg: #141715;
+  --sidebar: #0f1210;
+  --border: #262b28;
+  --hover: #1e2320;
+  --raised: #2e3632;
+  --selected: #5c5656;
+  --text: #e4e7ec;
+  --reading: #d3d7da;
+  --muted: #8b948f;
+  --faint: #636b66;
+  --strong: #fff;
+  --link: #8ab4f8;
+  --link-hover: #aecbfa;
+  --code: #6cc7c9;
+  --quote: #4a524e;
+  --danger: #f28b82;
+  --ok: #81c995;
+  --warn: #fdd663;
+  --font: "Outfit", "Segoe UI", sans-serif;
+  --mono: Consolas, monospace;
+  --text-size: 16px;
+  --line: 1.55;
+  --radius: 8px;
+  --note-width: none; /* set by the reading width button */
+}
