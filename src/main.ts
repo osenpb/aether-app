@@ -8,6 +8,7 @@ import { noteName, resolveLink } from "./links";
 import { Saver, SaveState } from "./saver";
 import { noteButton, tree } from "./sidebar";
 import { Tabs } from "./tabs";
+import logo from "../assets/logo.svg";
 import "./style.css";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -69,7 +70,7 @@ function showEmpty(message: string) {
   view = null;
   const box = document.createElement("div");
   box.className = "empty";
-  box.innerHTML = `<h1>Aether</h1><p></p><p><kbd>Ctrl</kbd> + <kbd>P</kbd> para abrir una nota</p>`;
+  box.innerHTML = `<img src="${logo}" alt="" width="132" height="132"><h1>Aether</h1><p></p><p><kbd>Ctrl</kbd> + <kbd>P</kbd> para abrir una nota</p>`;
   box.querySelector("p")!.textContent = message;
   $("editor").replaceChildren(box);
   $("words").textContent = $("chars").textContent = "";

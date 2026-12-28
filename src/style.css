@@ -60,8 +60,9 @@ footer { display: flex; justify-content: flex-end; gap: 16px; padding: 4px 14px;
 #dot[data-state="saved"]::before { background: var(--ok); }
 #dot[data-state="dirty"]::before { background: var(--warn); }
 #dot[data-state="conflict"]::before, #dot[data-state="error"]::before { background: var(--danger); }
-.empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--muted); }
-.empty h1 { margin: 0; font-weight: 600; color: var(--text); }
+.empty { user-select: none; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--muted); }
+.empty img { margin-bottom: 6px; }
+.empty h1 { margin: 0; font-size: 34px; font-weight: 500; letter-spacing: .02em; color: var(--text); }
 kbd { font: 12px var(--mono); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; }
 
 /* Quick open */
