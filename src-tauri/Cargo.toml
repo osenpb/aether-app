@@ -10,6 +10,16 @@ tauri-build = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
+thiserror = "2"
+trash = "5"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Tauri hands commands their arguments by value.
+needless_pass_by_value = "allow"
 
 [features]
 custom-protocol = ["tauri/custom-protocol"]
