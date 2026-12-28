@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Aether</title></head>
+<body>
+  <aside>
+    <button id="pick">Abrir vault…</button>
+    <input id="query" placeholder="Buscar en las notas">
+    <div id="list"></div>
+  </aside>
+  <main>
+    <header>
+      <span id="status">Abre una carpeta para empezar</span>
+      <span id="conflict" hidden>
+        <button id="reload">Recargar del disco</button>
+        <button id="overwrite">Guardar lo mío encima</button>
+      </span>
+    </header>
+    <div id="editor"></div>
+  </main>
+  <dialog id="switcher"><input id="name" placeholder="Abrir nota…"><div id="matches"></div></dialog>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

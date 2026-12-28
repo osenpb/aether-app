@@ -1,0 +1,34 @@
+:root {
+  --bg: #1e1e1e; --panel: #252526; --text: #ddd; --muted: #777; --border: #333;
+  --link: #61afef; --code: #e5c07b; --danger: #e06c75;
+  --font: "Segoe UI", sans-serif; --mono: Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; display: flex; height: 100vh; background: var(--bg); color: var(--text); font: 14px var(--font); }
+input { padding: 6px 8px; background: var(--bg); color: inherit; border: 1px solid var(--border); border-radius: 6px; font: inherit; }
+button { background: none; border: 0; color: inherit; cursor: pointer; font: inherit; text-align: left; border-radius: 4px; }
+button:hover { background: #ffffff14; }
+aside { width: 280px; display: flex; flex-direction: column; gap: 8px; padding: 8px; background: var(--panel); border-right: 1px solid var(--border); }
+#pick { border: 1px solid var(--border); padding: 6px 8px; }
+#list { overflow: auto; flex: 1; }
+#list button, #matches button { display: block; width: 100%; padding: 2px 6px; }
+summary { cursor: pointer; padding: 2px 0; }
+details > :not(summary) { margin-left: 12px; }
+main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+header { display: flex; gap: 12px; align-items: center; padding: 6px 12px; color: var(--muted); border-bottom: 1px solid var(--border); }
+#status[data-state="conflict"], #status[data-state="error"] { color: var(--danger); }
+#conflict button { border: 1px solid var(--border); color: var(--text); padding: 2px 8px; margin-right: 6px; }
+#editor { flex: 1; min-height: 0; }
+.cm-editor { height: 100%; font-size: 16px; }
+.cm-editor.cm-focused { outline: none; }
+.cm-editor .cm-scroller { font-family: var(--font); line-height: 1.6; }
+.cm-editor .cm-content { max-width: 760px; margin: 0 auto; padding: 20px; caret-color: #fff; }
+.cm-editor .cm-cursor { border-left-color: #fff; }
+.cm-wikilink { color: var(--link); cursor: pointer; text-decoration: underline; }
+.cm-wikilink-source { color: var(--link); }
+.cm-table { border-collapse: collapse; margin: 4px 0; cursor: text; }
+.cm-table th, .cm-table td { border: 1px solid var(--border); padding: 4px 10px; text-align: left; }
+dialog { width: 560px; margin-top: 12vh; padding: 8px; background: var(--panel); color: inherit; border: 1px solid var(--border); border-radius: 8px; }
+dialog::backdrop { background: #0008; }
+#name { width: 100%; }
+#matches { max-height: 50vh; overflow: auto; margin-top: 8px; }

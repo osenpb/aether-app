@@ -28,8 +28,10 @@ fn last_vault_file(app: &tauri::AppHandle) -> Result<PathBuf, String> {
 #[tauri::command]
 fn open_vault(app: tauri::AppHandle, current: State<Current>, path: Option<String>) -> Result<Option<Opened>, String> {
     let chosen = path.is_some();
+    let open = current.0.lock().unwrap().clone();
     let Some(folder) = path
         .map(PathBuf::from)
+        .or(open)
         .or_else(|| std::env::args_os().nth(1).map(PathBuf::from))
         .or_else(|| fs::read_to_string(last_vault_file(&app).ok()?).ok().map(PathBuf::from))
     else {
