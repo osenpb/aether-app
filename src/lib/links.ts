@@ -47,3 +47,13 @@ export function rewriteLinks(text: string, from: string, moved: Map<string, stri
   }
   return { text: parts.join(""), count };
 }
+
+/** The lines of a note that link to `target`. Links written inside code do not count. */
+export function mentions(text: string, from: string, target: string, files: string[]): string[] {
+  const lines = text.split(/\r?\n/);
+  // Code is blanked out but keeps its line breaks, so line numbers still match.
+  const visible = lines.join("\n").split(new RegExp(CODE.source, "gm"))
+    .map((part, i) => (i % 2 ? part.replace(/[^\n]/g, " ") : part)).join("").split("\n");
+  return lines.filter((_, i) =>
+    [...visible[i].matchAll(/\[\[([^\[\]\n]+)\]\]/g)].some(([, inner]) => resolveLink(inner, files, from) === target));
+}

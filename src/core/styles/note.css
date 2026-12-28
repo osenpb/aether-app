@@ -49,3 +49,11 @@
 .cm-highlight { background: color-mix(in srgb, var(--warn) 28%, transparent); color: var(--strong); border-radius: 3px; padding: 1px 0; }
 .cm-tag { background: var(--hover); border-radius: 999px; padding: 1px 8px; font-size: .9em; cursor: pointer; }
 .cm-tag:hover { background: var(--raised); }
+
+/* Notes that link to this one */
+.backlinks details { margin-top: 36px; border-top: 1px solid var(--border); padding-top: 14px; white-space: normal; user-select: none; }
+.backlinks summary { color: var(--muted); font-size: 14px; cursor: pointer; margin-bottom: 8px; }
+.backlinks button.backlink { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 8px 10px; text-align: left; font-size: 14px; line-height: 1.4; }
+.backlinks button.backlink:hover { background: var(--hover); }
+.backlinks strong { font-weight: 600; color: var(--text); }
+.backlinks span { color: var(--muted); overflow-wrap: anywhere; }

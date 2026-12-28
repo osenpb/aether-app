@@ -5,6 +5,7 @@ import { search, searchKeymap } from "@codemirror/search";
 import { EditorState, Extension } from "@codemirror/state";
 import { Decoration, EditorView, keymap } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
+import { DrawFooter, noteFooter } from "./footer";
 import { blockRenderers, DrawBlock, images, livePreview } from "./live";
 import { TitleWidget } from "./widgets";
 
@@ -22,6 +23,7 @@ export interface NoteHooks {
   openTag(tag: string): void;
   image(target: string): Promise<string> | null;
   rename(name: string): void;
+  footer: DrawFooter;
 }
 
 /** What settings and plugins change about the editor. */
@@ -49,6 +51,7 @@ export function noteState(title: string, doc: string, hooks: NoteHooks, features
       EditorView.contentAttributes.of({ spellcheck: String(features.spellcheck) }),
       features.editor,
       blockRenderers.of(features.blocks),
+      noteFooter(hooks.footer),
       images.of(hooks.image),
       livePreview(hooks.openLink, hooks.openTag),
       EditorView.lineWrapping,

@@ -18,6 +18,7 @@ export interface PaneActions {
   openTag(tag: string): void;
   image(target: string, note: string): Promise<string> | null;
   rename(path: string, name: string): void;
+  backlinks(path: string, resized: () => void): HTMLElement;
 }
 
 const LABELS: Record<SaveState, string> = {
@@ -119,6 +120,7 @@ export class NotePane {
       openTag: (tag) => this.actions.openTag(tag),
       image: (target) => this.actions.image(target, path),
       rename: (name) => this.actions.rename(path, name),
+      footer: (resized) => this.actions.backlinks(path, resized),
     };
     // A renderer is told which note it is in.
     const blocks = Object.fromEntries(Object.entries(this.features.blocks).map(([language, render]) => {

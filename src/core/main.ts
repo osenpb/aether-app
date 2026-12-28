@@ -13,6 +13,7 @@ import { loadPlugins } from "./plugins/host";
 import { SettingsStore } from "./settings-store";
 import { bindShortcuts, Shortcut } from "./shortcuts";
 import { chooseDialog, menu, shortcutsDialog, toast } from "./ui";
+import { createBacklinks } from "./views/backlinks";
 import { createExplorer } from "./views/explorer";
 import { createLayout } from "./views/layout";
 import { NotePane } from "./views/note-pane";
@@ -48,6 +49,12 @@ let newItems: NewItem[] = [];
 
 const pane = new NotePane({
   app,
+  backlinks: createBacklinks({
+    containing: (needle) => backend.containing(needle),
+    read: (path) => backend.read(path),
+    files: () => [...workspace.entries.notes, ...workspace.entries.assets],
+    open: (path) => void workspace.open(path),
+  }),
   edit: (path, text) => workspace.edit(path, text),
   openLink: (target) => followLink(target),
   openTag: (tag) => {
