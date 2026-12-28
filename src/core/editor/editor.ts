@@ -1,8 +1,8 @@
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
-import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { HighlightStyle, LanguageDescription, syntaxHighlighting } from "@codemirror/language";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { search, searchKeymap } from "@codemirror/search";
-import { EditorState } from "@codemirror/state";
+import { EditorState, Extension } from "@codemirror/state";
 import { Decoration, EditorView, keymap } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
 import { images, livePreview } from "./live";
@@ -24,7 +24,16 @@ export interface NoteHooks {
   rename(name: string): void;
 }
 
-export function noteState(title: string, doc: string, hooks: NoteHooks) {
+/** What settings and plugins change about the editor. */
+export interface Features {
+  spellcheck: boolean;
+  showTitle: boolean;
+  codeLanguages: LanguageDescription[];
+  editor: Extension[];
+}
+export const NO_FEATURES: Features = { spellcheck: false, showTitle: true, codeLanguages: [], editor: [] };
+
+export function noteState(title: string, doc: string, hooks: NoteHooks, features: Features) {
   const widget = new TitleWidget(title, hooks.rename);
   const heading = Decoration.set([Decoration.widget({ widget, block: true, side: -1 }).range(0)]);
   return EditorState.create({
@@ -33,9 +42,11 @@ export function noteState(title: string, doc: string, hooks: NoteHooks) {
       history(),
       search(),
       keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap, indentWithTab]),
-      markdown({ base: markdownLanguage }),
+      markdown({ base: markdownLanguage, codeLanguages: features.codeLanguages }),
       syntaxHighlighting(style),
-      EditorView.decorations.of(heading),
+      features.showTitle ? EditorView.decorations.of(heading) : [],
+      EditorView.contentAttributes.of({ spellcheck: String(features.spellcheck) }),
+      features.editor,
       images.of(hooks.image),
       livePreview(hooks.openLink, hooks.openTag),
       EditorView.lineWrapping,

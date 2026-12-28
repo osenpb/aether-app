@@ -1,0 +1,5 @@
+// The plugins Aether ships. Adding one is adding its manifest here.
+import type { PluginManifest } from "../core/plugins/api";
+import { codeBlocks } from "./code-blocks/manifest";
+
+export const plugins: PluginManifest[] = [codeBlocks];

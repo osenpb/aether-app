@@ -1,0 +1,28 @@
+// Turns the settings into the parts of the plugins that are on.
+import type { Settings } from "../../lib/settings";
+import type { PluginManifest, PluginParts } from "./api";
+
+export const isEnabled = (plugin: PluginManifest, settings: Settings) =>
+  settings.plugins[plugin.id]?.enabled ?? plugin.enabledByDefault;
+
+export const optionsOf = (plugin: PluginManifest, settings: Settings): Record<string, boolean> =>
+  Object.fromEntries(plugin.options.map((o) => [o.key, settings.plugins[plugin.id]?.options[o.key] ?? o.default]));
+
+/** A plugin that fails to start is reported and left out; the app goes on. */
+export async function loadPlugins(
+  plugins: PluginManifest[],
+  settings: Settings,
+  report: (message: string) => void,
+): Promise<Required<Pick<PluginParts, "codeLanguages">> & { editor: NonNullable<PluginParts["editor"]>[] }> {
+  const out = { codeLanguages: [] as NonNullable<PluginParts["codeLanguages"]>, editor: [] as NonNullable<PluginParts["editor"]>[] };
+  for (const plugin of plugins.filter((p) => isEnabled(p, settings))) {
+    try {
+      const parts = (await plugin.load()).activate(optionsOf(plugin, settings));
+      out.codeLanguages.push(...(parts.codeLanguages ?? []));
+      if (parts.editor) out.editor.push(parts.editor);
+    } catch (error) {
+      report(`No se pudo activar «${plugin.name}»: ${error}`);
+    }
+  }
+  return out;
+}

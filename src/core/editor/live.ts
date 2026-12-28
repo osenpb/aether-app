@@ -2,6 +2,7 @@
 import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
 import { EditorState, Facet, Range, StateEffect, StateField } from "@codemirror/state";
 import { Decoration, DecorationSet, EditorView } from "@codemirror/view";
+import type { SyntaxNode } from "@lezer/common";
 import {
   BulletWidget, CalloutLabel, CheckWidget, ImageWidget, PropertiesWidget, RuleWidget, TableWidget,
 } from "./widgets";
@@ -136,7 +137,12 @@ export function liveDecorations(state: EditorState, focused: boolean): Decoratio
     },
   });
 
-  const inCode = (pos: number) => /Code/.test(tree.resolveInner(pos, 1).name);
+  // With a grammar inside a fence the node at `pos` is Java, say: look upwards too.
+  const inCode = (pos: number) => {
+    for (let node: SyntaxNode | null = tree.resolveInner(pos, 1); node; node = node.parent)
+      if (/Code/.test(node.name)) return true;
+    return false;
+  };
   const image = (from: number, to: number, target: string, size: string | undefined) => {
     const url = state.facet(images)(target);
     if (!url) return false;

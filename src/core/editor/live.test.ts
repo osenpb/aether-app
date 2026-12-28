@@ -1,4 +1,6 @@
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
+import { java } from "@codemirror/lang-java";
+import { LanguageDescription } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import { liveDecorations } from "./live";
@@ -66,5 +68,22 @@ describe("highlight, tags and embeds", () => {
   });
   it("leaves a note embed as a link when there is no image", () => {
     expect(visible("![[Otra nota]]")).toBe("Otra nota");
+  });
+});
+
+describe("with a grammar inside code blocks", () => {
+  it("still leaves what is inside alone", () => {
+    const state = EditorState.create({
+      doc: "```java\n// [[x]] #y ==z==\n```\nfin",
+      extensions: markdown({
+        base: markdownLanguage,
+        codeLanguages: [LanguageDescription.of({ name: "java", support: java() })],
+      }),
+    });
+    const classes: string[] = [];
+    liveDecorations(state, false).between(0, state.doc.length, (_, __, deco) => {
+      if (deco.spec.class) classes.push(deco.spec.class);
+    });
+    expect(classes.filter((c) => /wikilink|tag|highlight/.test(c))).toEqual([]);
   });
 });

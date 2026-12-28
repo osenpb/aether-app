@@ -1,0 +1,18 @@
+:root {
+  --syntax-keyword: #c792ea;
+  --syntax-string: #a5d6a7;
+  --syntax-number: #f6c177;
+  --syntax-comment: #6f7a74;
+  --syntax-type: #ffd580;
+  --syntax-function: #82aaff;
+  --syntax-property: #6cc7c9;
+}
+.cm-editor .cm-line.cm-codeblock[data-line]::before {
+  content: attr(data-line);
+  display: inline-block;
+  width: 2.2em;
+  margin-right: 12px;
+  text-align: right;
+  color: var(--faint);
+  user-select: none;
+}
