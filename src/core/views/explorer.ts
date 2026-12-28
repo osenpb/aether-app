@@ -1,0 +1,96 @@
+// The sidebar: file tree or search results.
+import { noteName } from "../../lib/links";
+import type { Entries } from "../backend";
+import { byId, el } from "../dom";
+import { bindTree, editName, Entry, noteButton, tree, TreeActions } from "./tree";
+
+export interface ExplorerHost extends Omit<TreeActions, "startRename"> {
+  entries(): Entries;
+  active(): string | null;
+  search(query: string): Promise<string[]>;
+  rename(path: string, name: string, isNote: boolean): void;
+}
+
+export function createExplorer(host: ExplorerHost) {
+  const list = byId("list"), query = byId<HTMLInputElement>("query");
+  let searchRun = 0;
+
+  /** Highlights the open note and opens the folders that hold it. */
+  function markActive() {
+    const current = host.active();
+    for (const button of list.querySelectorAll<HTMLElement>("button")) {
+      const active = button.dataset.path === current;
+      button.classList.toggle("active", active);
+      if (!active) continue;
+      for (let node = button.parentElement; node && node !== list; node = node.parentElement)
+        if (node instanceof HTMLDetailsElement) node.open = true;
+      button.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  function render() {
+    if (query.value.trim()) return;
+    const opened = new Set([...list.querySelectorAll<HTMLDetailsElement>("details[open]")].map((d) => d.dataset.folder!));
+    const { notes, folders } = host.entries();
+    list.replaceChildren(tree(notes, folders, (path, newTab) => host.open(path, newTab), opened));
+    markActive();
+  }
+
+  async function search() {
+    const run = ++searchRun;
+    const text = query.value.trim();
+    if (!text) return render();
+    const hits = await host.search(text);
+    if (run !== searchRun) return;
+    const buttons = hits.map((path) => noteButton(path, noteName(path), (p, newTab) => host.open(p, newTab)));
+    list.replaceChildren(...(buttons.length ? buttons : [el("div", "hint", "Sin resultados")]));
+    markActive();
+  }
+
+  function clearSearch() {
+    searchRun++;
+    query.value = "";
+    render();
+  }
+
+  const startRename = (entry: Entry) => editName(entry, (name) => host.rename(entry.path, name, entry.isNote));
+
+  query.oninput = () => void search();
+  query.onkeydown = (event) => { if (event.key === "Escape") clearSearch(); };
+  bindTree(list, { ...host, startRename });
+
+  return {
+    render,
+    markActive,
+    clearSearch,
+    /** Forgets the tree of the previous vault, so no folder stays open by name. */
+    reset() {
+      query.value = "";
+      list.replaceChildren();
+      render();
+    },
+    searchFor(text: string) {
+      query.value = text;
+      void search();
+    },
+    focusSearch() {
+      query.focus();
+      query.select();
+    },
+    collapse() {
+      list.querySelectorAll("details").forEach((folder) => (folder.open = false));
+    },
+    /** Opens the way to a folder just created and lets the user name it. */
+    renameFolder(path: string) {
+      clearSearch();
+      const node = list.querySelector<HTMLDetailsElement>(`details[data-folder="${CSS.escape(path)}"]`);
+      if (!node) return;
+      for (let up = node.parentElement; up && up !== list; up = up.parentElement)
+        if (up instanceof HTMLDetailsElement) up.open = true;
+      node.scrollIntoView({ block: "nearest" });
+      startRename({ path, isNote: false, node: node.querySelector("summary")! });
+    },
+    renaming: () => list.querySelector(".rename") !== null,
+    contains: (node: Node) => list.contains(node),
+  };
+}

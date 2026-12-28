@@ -1,5 +1,5 @@
 import { EditorView, WidgetType } from "@codemirror/view";
-import { cells, properties, spans } from "../lib/markdown";
+import { cells, properties, spans } from "../../lib/markdown";
 
 const element = (tag: string, className: string, text = "") => {
   const node = document.createElement(tag);

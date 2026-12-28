@@ -1,0 +1,16 @@
+* { box-sizing: border-box; }
+body { margin: 0; display: flex; height: 100vh; overflow: hidden; background: var(--bg); color: var(--text); font: 14px var(--font); user-select: none; }
+button { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; border-radius: var(--radius); }
+input { width: 100%; padding: 7px 10px; background: var(--hover); color: inherit; border: 1px solid var(--border); border-radius: var(--radius); font: inherit; outline: none; }
+input:focus { border-color: var(--muted); }
+:focus-visible { outline: 1px solid var(--muted); }
+::selection { background: var(--selected); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--border); border: 2px solid transparent; background-clip: padding-box; border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--raised); }
+
+.icon { color: var(--muted); padding: 5px; }
+.icon:hover:not(:disabled) { color: var(--text); background: var(--hover); }
+.icon:disabled { opacity: .35; cursor: default; }
+.icon.active { color: var(--text); background: var(--hover); }
+.icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

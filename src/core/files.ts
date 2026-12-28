@@ -1,45 +1,35 @@
 // Create, rename, move and delete, keeping tabs, the open note and links right.
-import { invoke } from "@tauri-apps/api/core";
 import { noteName, rewriteLinks } from "../lib/links";
 import { baseName, freeName, invalidName, join, movedFiles, parent } from "../lib/names";
+import { backend } from "./backend";
 import { confirmDialog, toast } from "./ui";
-
-export interface Host {
-  entries(): { notes: string[]; folders: string[]; assets: string[] };
-  /** Runs after any navigation in progress, with the open note saved. */
-  exclusive(task: () => Promise<void>): Promise<void>;
-  reload(): Promise<void>;
-  moved(moved: Map<string, string>): Promise<void>;
-  removed(gone: Set<string>): Promise<void>;
-  open(path: string, newTab: boolean): Promise<void>;
-  focusTitle(): void;
-}
+import type { Workspace } from "./workspace";
 
 const explain = (error: unknown) => (String(error) === "exists" ? "Ya existe algo con ese nombre" : String(error));
 
-export function fileActions(host: Host) {
-  const files = () => [...host.entries().notes, ...host.entries().assets];
+export function fileActions(workspace: Workspace, focusTitle: () => void) {
+  const files = () => [...workspace.entries.notes, ...workspace.entries.assets];
 
   async function create(path: string) {
-    await invoke("create_note", { path });
-    await host.reload();
-    await host.open(path, false);
+    await backend.createNote(path);
+    await workspace.load();
+    await workspace.open(path);
   }
 
   async function newNote(folder: string) {
     try {
-      await create(freeName(folder, "Sin título", ".md", host.entries().notes));
-      host.focusTitle();
+      await create(freeName(folder, "Sin título", ".md", workspace.entries.notes));
+      focusTitle();
     } catch (error) {
       toast(explain(error), "error");
     }
   }
 
   async function newFolder(folder: string): Promise<string | null> {
-    const path = freeName(folder, "Nueva carpeta", "", host.entries().folders);
+    const path = freeName(folder, "Nueva carpeta", "", workspace.entries.folders);
     try {
-      await invoke("create_folder", { path });
-      await host.reload();
+      await backend.createFolder(path);
+      await workspace.load();
       return path;
     } catch (error) {
       toast(explain(error), "error");
@@ -52,16 +42,16 @@ export function fileActions(host: Host) {
     const needles = moved.size > 5 ? ["[["] : [...moved.keys()].map((path) => noteName(path));
     const candidates = new Set<string>();
     for (const needle of needles)
-      for (const path of await invoke<string[]>("notes_containing", { needle })) candidates.add(path);
+      for (const path of await backend.containing(needle)) candidates.add(path);
     const origin = new Map([...moved].map(([from, to]) => [to, from]));
     let links = 0, notes = 0;
     const failed: string[] = [];
     for (const path of candidates) {
       try {
-        const base = await invoke<string>("read_note", { path });
+        const base = await backend.read(path);
         const result = rewriteLinks(base, origin.get(path) ?? path, moved, before);
         if (!result.count) continue;
-        await invoke("save_note", { path, text: result.text, base });
+        await backend.save(path, result.text, base);
         links += result.count;
         notes++;
       } catch {
@@ -75,17 +65,17 @@ export function fileActions(host: Host) {
   /** Renames or moves a note or folder to the path `to`. */
   function relocate(from: string, to: string) {
     if (from === to) return Promise.resolve();
-    return host.exclusive(async () => {
+    return workspace.exclusive(async () => {
       const before = files();
       const moved = movedFiles(before, from, to);
       try {
-        await invoke("rename_entry", { from, to });
+        await backend.rename(from, to);
       } catch (error) {
         return toast(explain(error), "error");
       }
-      await host.reload();
+      await workspace.load();
       await updateLinks(moved, before);
-      await host.moved(moved);
+      await workspace.moved(moved);
     });
   }
 
@@ -104,14 +94,14 @@ export function fileActions(host: Host) {
     const inside = [...movedFiles(files(), path, path).keys()];
     const what = isNote ? `la nota «${noteName(path)}»` : `la carpeta «${baseName(path)}» y sus ${inside.length} archivos`;
     if (!(await confirmDialog("Eliminar", `Se enviará ${what} a la papelera de reciclaje.`, "Eliminar"))) return;
-    await host.exclusive(async () => {
+    await workspace.exclusive(async () => {
       try {
-        await invoke("delete_entry", { path });
+        await backend.remove(path);
       } catch (error) {
         return toast(explain(error), "error");
       }
-      await host.reload();
-      await host.removed(new Set(inside));
+      await workspace.load();
+      await workspace.removed(new Set(inside));
     });
   }
 

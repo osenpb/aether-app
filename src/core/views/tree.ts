@@ -1,7 +1,7 @@
-import { group, Folder } from "../lib/group";
-import { noteName } from "../lib/links";
-import { baseName, join, parent } from "../lib/names";
-import { menu } from "./ui";
+import { group, Folder } from "../../lib/group";
+import { noteName } from "../../lib/links";
+import { baseName, join, parent } from "../../lib/names";
+import { menu } from "../ui";
 
 const byName = new Intl.Collator("es", { numeric: true, sensitivity: "base" }).compare;
 

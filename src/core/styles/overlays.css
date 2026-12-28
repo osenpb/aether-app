@@ -1,0 +1,25 @@
+/* Menu, confirmation and notices */
+.menu { position: fixed; z-index: 20; display: flex; flex-direction: column; min-width: 230px; padding: 5px; background: var(--sidebar); border: 1px solid var(--raised); border-radius: 10px; box-shadow: 0 12px 32px #000a; }
+.menu button { justify-content: space-between; gap: 24px; padding: 6px 10px; }
+.menu button:hover, .menu button:focus-visible { background: var(--hover); outline: none; }
+.menu small { color: var(--faint); }
+.menu hr { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--border); }
+.danger { color: var(--danger); }
+dialog.confirm { width: 420px; padding: 18px 20px; }
+.confirm h3 { margin: 0 0 8px; font-weight: 600; }
+.confirm p { margin: 0 0 18px; color: var(--muted); line-height: 1.5; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; }
+button.plain { border: 1px solid var(--border); padding: 6px 14px; }
+button.plain:hover { background: var(--hover); }
+button.plain.danger { border-color: color-mix(in srgb, var(--danger) 50%, transparent); }
+#toasts { position: fixed; right: 16px; bottom: 40px; z-index: 30; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.toast { max-width: 420px; padding: 9px 14px; background: var(--raised); border-radius: 10px; box-shadow: 0 8px 24px #0008; animation: toast-in .15s ease-out; }
+.toast.error { background: color-mix(in srgb, var(--danger) 22%, var(--sidebar)); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* Quick open */
+dialog { width: 600px; margin-top: 12vh; padding: 10px; background: var(--sidebar); color: inherit; border: 1px solid var(--raised); border-radius: 14px; box-shadow: 0 24px 60px #000a; }
+dialog::backdrop { background: #0007; }
+#matches { max-height: 50vh; overflow: auto; margin-top: 8px; }
+#matches button { padding-left: 10px; justify-content: space-between; gap: 16px; }
+#matches small { color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
