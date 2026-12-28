@@ -1,16 +1,22 @@
 // Start-up: builds the pieces and connects them. No behaviour of its own.
 import { resolveLink } from "../lib/links";
 import { invalidName, join, parent } from "../lib/names";
+import type { Settings } from "../lib/settings";
+import { plugins } from "../plugins";
+import { applyAppearance } from "./appearance";
 import { backend } from "./backend";
 import { byId } from "./dom";
 import { ImageCache } from "./editor/assets";
 import { fileActions } from "./files";
+import { loadPlugins } from "./plugins/host";
+import { SettingsStore } from "./settings-store";
 import { bindShortcuts, Shortcut } from "./shortcuts";
 import { shortcutsDialog, toast } from "./ui";
 import { createExplorer } from "./views/explorer";
 import { createLayout } from "./views/layout";
 import { NotePane } from "./views/note-pane";
 import { createQuickOpen } from "./views/quick-open";
+import { createSettingsWindow } from "./views/settings-window";
 import { renderTabs } from "./views/tabs-bar";
 import { Workspace } from "./workspace";
 import "./styles/index.css";
@@ -42,12 +48,30 @@ const workspace = new Workspace(backend, {
     const switched = vault !== workspace.root;
     vault = workspace.root;
     images.update(workspace.entries.assets, switched);
+    if (switched) void settings.load();
     byId("vault-name").textContent = vault.split(/[\\/]/).filter(Boolean).at(-1)!;
     if (switched) explorer.reset();
     else explorer.render();
   },
   error: (message) => toast(message, "error"),
 });
+
+const settings = new SettingsStore(backend, applySettings, (message) => toast(message, "error"));
+
+/** The editor is rebuilt only when something it is built from changes, not for colours. */
+let builtFrom = "";
+let buildRun = 0;
+async function applySettings({ appearance, editor, plugins: chosen }: Settings) {
+  applyAppearance(appearance);
+  byId("width").classList.toggle("active", appearance.readableWidth);
+  pane.measure();
+  const key = JSON.stringify([editor, chosen]);
+  if (key === builtFrom) return;
+  builtFrom = key;
+  const run = ++buildRun;
+  const parts = await loadPlugins(plugins, settings.current, (message) => toast(message, "error"));
+  if (run === buildRun) pane.configure({ ...editor, ...parts });
+}
 
 const files = fileActions(workspace, () => pane.focusTitle());
 
@@ -95,7 +119,10 @@ function search() {
   explorer.focusSearch();
 }
 
+const openSettings = createSettingsWindow({ store: settings, plugins, shortcuts: () => shortcutList() });
+
 const shortcuts: Shortcut[] = [
+  { label: "Ajustes", keys: "Ctrl+,", run: () => openSettings() },
   { label: "Abrir nota", keys: "Ctrl+P", run: () => quickOpen() },
   { label: "Nueva nota", keys: "Ctrl+N", run: () => newNote() },
   { label: "Cerrar pestaña", keys: "Ctrl+W", run: () => { const path = workspace.tabs.active; if (path) void workspace.close(path); } },
@@ -113,10 +140,14 @@ const shortcuts: Shortcut[] = [
   { label: "Mostrar u ocultar el explorador", keys: "Ctrl+\\", run: () => layout.toggleSidebar() },
 ];
 bindShortcuts(shortcuts);
+const shortcutList = (): [string, string][] =>
+  [...shortcuts.map((s): [string, string] => [s.label, s.keys]), ["Buscar en la nota", "Ctrl+F"]];
 
 byId("pick").onclick = async () => {
   const folder = await backend.pickFolder();
-  if (folder) await workspace.switchVault(folder);
+  if (!folder) return;
+  await settings.flush(); // what is pending belongs to the vault being left
+  await workspace.switchVault(folder);
 };
 byId("reload").onclick = () => void workspace.reload();
 byId("overwrite").onclick = () => void workspace.overwrite();
@@ -132,17 +163,21 @@ byId("view-files").onclick = () => {
   explorer.clearSearch();
 };
 byId("view-search").onclick = search;
-byId("help").onclick = () =>
-  shortcutsDialog([...shortcuts.map((s): [string, string] => [s.label, s.keys]), ["Buscar en la nota", "Ctrl+F"]]);
+byId("help").onclick = () => shortcutsDialog(shortcutList());
+byId("settings").onclick = openSettings;
+byId("width").onclick = () => settings.update((s) => (s.appearance.readableWidth = !s.appearance.readableWidth));
 for (const button of document.querySelectorAll<HTMLElement>(".soon"))
-  button.onclick = () => toast(`${button.dataset.soon ?? "Ajustes"}: todavía no está disponible`);
+  button.onclick = () => toast(`${button.dataset.soon}: todavía no está disponible`);
 
 // The browser's own menu (reload, inspect...) only makes sense where there is text to edit.
 window.addEventListener("contextmenu", (event) => {
   if (!(event.target as HTMLElement).closest("input, .cm-content")) event.preventDefault();
 });
 window.addEventListener("focus", () => { if (!explorer.renaming()) void workspace.refresh(); });
-await backend.onClose(() => workspace.flush());
+await backend.onClose(async () => {
+  await settings.flush();
+  return workspace.flush();
+});
 
 layout.showView("files");
 pane.empty((await workspace.load()) ? "Elige una nota" : "Abre una carpeta para empezar");

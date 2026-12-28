@@ -1,6 +1,7 @@
 /* Ribbon: the narrow column of actions */
 #ribbon { width: 48px; flex: none; display: flex; flex-direction: column; background: var(--sidebar); border-right: 1px solid var(--border); }
 #ribbon .bar { justify-content: center; padding: 0; border-bottom: 1px solid var(--border); }
+.actions-column.bottom { margin-top: auto; padding-bottom: 10px; }
 .actions-column { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 10px; }
 .icon.soon { opacity: .55; }
 .icon.soon:hover { opacity: 1; }
@@ -10,10 +11,9 @@ aside { width: 290px; flex: none; display: flex; flex-direction: column; backgro
 body.no-sidebar aside { display: none; }
 .bar { border-color: var(--border); }
 .bar { display: flex; align-items: center; gap: 4px; height: 40px; flex: none; padding: 0 8px; }
-.views { gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--border); }
 .tools { justify-content: center; gap: 8px; }
-.search { display: none; padding: 8px 10px; }
-body[data-view="search"] .search { display: block; }
+.bar.search { display: none; padding: 0 10px; }
+body[data-view="search"] .bar.search { display: flex; }
 body[data-view="search"] .tools { display: none; }
 #list { flex: 1; overflow: auto; padding: 0 10px 12px; }
 #list button, #list summary, #matches button { display: flex; align-items: center; width: 100%; padding: 4px 8px 4px 24px; border-radius: var(--radius); line-height: 1.45; text-align: left; position: relative; }

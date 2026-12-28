@@ -7,8 +7,6 @@ const setFlag = (key: string, on: boolean) => localStorage.setItem(key, on ? "1"
 export function createLayout(resized: () => void) {
   function apply() {
     document.body.classList.toggle("no-sidebar", flag("noSidebar"));
-    document.documentElement.style.setProperty("--note-width", flag("narrow") ? "780px" : "none");
-    byId("width").classList.toggle("active", flag("narrow"));
     resized();
   }
   const toggle = (key: string) => {
@@ -16,7 +14,6 @@ export function createLayout(resized: () => void) {
     apply();
   };
   byId("toggle").onclick = () => toggle("noSidebar");
-  byId("width").onclick = () => toggle("narrow");
   apply();
 
   return {

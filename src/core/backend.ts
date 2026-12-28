@@ -18,6 +18,9 @@ export const backend = {
   remove: (path: string) => invoke<void>("delete_entry", { path }),
   readAsset: (path: string) => invoke<ArrayBuffer>("read_asset", { path }),
 
+  readSettings: () => invoke<string | null>("read_settings"),
+  writeSettings: (text: string) => invoke<void>("write_settings", { text }),
+
   async pickFolder(): Promise<string | null> {
     const folder = await open({ directory: true });
     return typeof folder === "string" ? folder : null;

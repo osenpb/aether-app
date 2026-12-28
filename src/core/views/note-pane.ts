@@ -5,7 +5,7 @@ import logo from "../../../assets/logo.svg";
 import { noteName } from "../../lib/links";
 import { SaveState } from "../../lib/saver";
 import { byId, el } from "../dom";
-import { NoteHooks, noteState } from "../editor/editor";
+import { Features, NO_FEATURES, NoteHooks, noteState } from "../editor/editor";
 
 export interface PaneActions {
   edit(path: string, text: string): void;
@@ -24,6 +24,7 @@ export class NotePane {
   private path = "";
   /** Editor state of each visited note, to come back to the same cursor and undo history. */
   private states = new Map<string, EditorState>();
+  private features: Features = NO_FEATURES;
 
   constructor(private actions: PaneActions) {}
 
@@ -36,6 +37,8 @@ export class NotePane {
       byId("editor").replaceChildren();
       this.view = new EditorView({ parent: byId("editor"), state });
     } else this.view.setState(state);
+    // The saver reported "saved" before this pane knew which note it was.
+    this.saveState("saved");
     this.count(state);
   }
 
@@ -54,6 +57,17 @@ export class NotePane {
     byId("editor").replaceChildren(box);
     byId("words").textContent = byId("chars").textContent = "";
     this.saveState("saved");
+  }
+
+  /** Rebuilds the editor with other settings or plugins, keeping text and cursor. */
+  configure(features: Features) {
+    this.features = features;
+    this.states.clear();
+    if (!this.view) return;
+    const { doc, selection } = this.view.state;
+    const state = this.stateFor(this.path, doc.toString()).update({ selection }).state;
+    this.states.set(this.path, state);
+    this.view.setState(state);
   }
 
   forget(paths?: Iterable<string>) {
@@ -101,6 +115,6 @@ export class NotePane {
       image: (target) => this.actions.image(target, path),
       rename: (name) => this.actions.rename(path, name),
     };
-    return noteState(noteName(path), text, hooks);
+    return noteState(noteName(path), text, hooks, this.features);
   }
 }
