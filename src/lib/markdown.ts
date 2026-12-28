@@ -6,12 +6,12 @@ export function cells(row: string): string[] {
   return inner.split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
 }
 
-export interface Span { kind: "text" | "strong" | "em" | "code" | "link"; text: string }
+export interface Span { kind: "text" | "strong" | "em" | "code" | "link" | "mark"; text: string }
 
 /** Inline formatting of a table cell, without nesting. */
 export function spans(source: string): Span[] {
-  const pattern = /\*\*(.+?)\*\*|`([^`]+)`|\[\[(?:[^\]|]*\|)?([^\]]*)\]\]|\[([^\]]+)\]\([^)]*\)|\*([^*]+)\*/g;
-  const kinds = ["strong", "code", "link", "link", "em"] as const;
+  const pattern = /\*\*(.+?)\*\*|`([^`]+)`|\[\[(?:[^\]|]*\|)?([^\]]*)\]\]|\[([^\]]+)\]\([^)]*\)|\*([^*]+)\*|==([^=]+)==/g;
+  const kinds = ["strong", "code", "link", "link", "em", "mark"] as const;
   const out: Span[] = [];
   let last = 0;
   for (const match of source.matchAll(pattern)) {

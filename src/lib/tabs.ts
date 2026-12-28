@@ -28,6 +28,22 @@ export class Tabs {
     return this.active;
   }
 
+  /** Follows files that were renamed or moved. */
+  rename(moved: Map<string, string>) {
+    const next = (path: string) => moved.get(path) ?? path;
+    this.paths = this.paths.map(next);
+    this.past = this.past.map(next);
+    this.future = this.future.map(next);
+    if (this.active) this.active = next(this.active);
+  }
+
+  /** Forgets files that no longer exist. */
+  remove(gone: Set<string>) {
+    for (const path of [...this.paths]) if (gone.has(path)) this.close(path);
+    this.past = this.past.filter((path) => !gone.has(path));
+    this.future = this.future.filter((path) => !gone.has(path));
+  }
+
   clear() {
     this.paths = [];
     this.past = [];
