@@ -1,14 +1,22 @@
 // Live formatting: markup is hidden or drawn except where the cursor is.
 import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
-import { EditorState, Range, StateEffect, StateField } from "@codemirror/state";
+import { EditorState, Facet, Range, StateEffect, StateField } from "@codemirror/state";
 import { Decoration, DecorationSet, EditorView } from "@codemirror/view";
 import {
-  BulletWidget, CalloutLabel, CheckWidget, PropertiesWidget, RuleWidget, TableWidget,
+  BulletWidget, CalloutLabel, CheckWidget, ImageWidget, PropertiesWidget, RuleWidget, TableWidget,
 } from "./widgets";
 
 const hide = Decoration.replace({});
 const FRONTMATTER = /^---\n([\s\S]*?)\n---(?=\n|$)/;
-const WIKILINK = /\[\[([^\[\]\n]+)\]\]/g;
+const WIKILINK = /(!?)\[\[([^\[\]\n]+)\]\]/g;
+const MARKDOWN_IMAGE = /!\[([^\]\n]*)\]\(<?([^)\n>]+?)>?\)/g;
+const HIGHLIGHT = /==(?=[^\s=])([^\n]*?[^\s=])==/g;
+const TAG = /(?<=^|\s)#([\p{L}\p{N}_\/-]*[\p{L}_\/-][\p{L}\p{N}_\/-]*)/gmu;
+
+/** Where the image of an embed comes from; null if the vault does not have it. */
+export const images = Facet.define<(target: string) => Promise<string> | null, (target: string) => Promise<string> | null>({
+  combine: (values) => values[0] ?? (() => null),
+});
 
 export function liveDecorations(state: EditorState, focused: boolean): DecorationSet {
   const out: Range<Decoration>[] = [];
@@ -128,20 +136,55 @@ export function liveDecorations(state: EditorState, focused: boolean): Decoratio
     },
   });
 
+  const inCode = (pos: number) => /Code/.test(tree.resolveInner(pos, 1).name);
+  const image = (from: number, to: number, target: string, size: string | undefined) => {
+    const url = state.facet(images)(target);
+    if (!url) return false;
+    const widget = new ImageWidget(target, url, /^\d+/.test(size ?? "") ? parseInt(size!) : null);
+    if (touches(from, to)) out.push(Decoration.widget({ widget, side: 1 }).range(to));
+    else out.push(Decoration.replace({ widget }).range(from, to));
+    return true;
+  };
+
   for (const match of text.matchAll(WIKILINK)) {
     const from = match.index, to = from + match[0].length;
-    if (inside(from) || /Code/.test(tree.resolveInner(from, 1).name)) continue;
-    const target = match[1];
+    if (inside(from) || inCode(from)) continue;
+    const embed = match[1].length;
+    const target = match[2];
+    const [file, size] = target.split(/\\?\|/);
+    if (embed && image(from, to, file.trim(), size)) continue;
     if (touches(from, to)) {
       out.push(Decoration.mark({ class: "cm-wikilink-source" }).range(from, to));
       continue;
     }
     const bar = target.indexOf("|");
-    const label = from + 2 + (bar >= 0 && bar < target.length - 1 ? bar + 1 : 0);
+    const label = from + embed + 2 + (bar >= 0 && bar < target.length - 1 ? bar + 1 : 0);
     out.push(hide.range(from, label));
     out.push(Decoration.mark({ class: "cm-wikilink", attributes: { "data-target": target } }).range(label, to - 2));
     out.push(hide.range(to - 2, to));
   }
+
+  for (const match of text.matchAll(MARKDOWN_IMAGE)) {
+    const from = match.index;
+    if (inside(from) || inCode(from)) continue;
+    let target = match[2];
+    try { target = decodeURIComponent(target); } catch { /* a literal % in the name */ }
+    image(from, from + match[0].length, target, match[1].split("|")[1]);
+  }
+
+  for (const match of text.matchAll(HIGHLIGHT)) {
+    const from = match.index, to = from + match[0].length;
+    if (inside(from) || inCode(from)) continue;
+    out.push(Decoration.mark({ class: "cm-highlight" }).range(from + 2, to - 2));
+    if (!touches(from, to)) out.push(hide.range(from, from + 2), hide.range(to - 2, to));
+  }
+
+  for (const match of text.matchAll(TAG)) {
+    const from = match.index;
+    if (inside(from) || inCode(from)) continue;
+    out.push(Decoration.mark({ class: "cm-tag", attributes: { "data-tag": match[0] } }).range(from, from + match[0].length));
+  }
+
   return Decoration.set(out, true);
 }
 
@@ -159,16 +202,17 @@ const liveField = StateField.define<{ focused: boolean; set: DecorationSet }>({
   provide: (field) => EditorView.decorations.from(field, (value) => value.set),
 });
 
-export function livePreview(openLink: (target: string) => void) {
+export function livePreview(openLink: (target: string) => void, openTag: (tag: string) => void) {
   return [
     liveField,
     EditorView.focusChangeEffect.of((_, focusing) => setFocus.of(focusing)),
     EditorView.domEventHandlers({
       mousedown(event) {
-        const link = (event.target as HTMLElement).closest<HTMLElement>(".cm-wikilink");
+        const link = (event.target as HTMLElement).closest<HTMLElement>(".cm-wikilink, .cm-tag");
         if (!link || event.button !== 0) return false;
         event.preventDefault();
-        openLink(link.dataset.target!);
+        if (link.dataset.tag) openTag(link.dataset.tag);
+        else openLink(link.dataset.target!);
         return true;
       },
     }),

@@ -3,11 +3,15 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { open as pickFolder } from "@tauri-apps/plugin-dialog";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
+import { imageUrl, setAssets } from "./assets";
 import { noteState } from "./editor";
+import { fileActions } from "./files";
 import { noteName, resolveLink } from "../lib/links";
+import { invalidName, join, parent } from "../lib/names";
 import { Saver, SaveState } from "../lib/saver";
-import { noteButton, tree } from "./sidebar";
+import { bindTree, editName, Entry, noteButton, tree } from "./sidebar";
 import { Tabs } from "../lib/tabs";
+import { shortcutsDialog, toast } from "./ui";
 import logo from "../../assets/logo.svg";
 import "./style.css";
 
@@ -15,7 +19,8 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const status = $("status"), list = $("list"), query = $<HTMLInputElement>("query");
 const switcher = $<HTMLDialogElement>("switcher"), nameInput = $<HTMLInputElement>("name");
 
-let notes: string[] = [];
+interface Entries { notes: string[]; folders: string[]; assets: string[] }
+let entries: Entries = { notes: [], folders: [], assets: [] };
 let view: EditorView | null = null;
 const tabs = new Tabs();
 /** Editor state of each visited note, to come back to the same cursor and undo history. */
@@ -44,12 +49,18 @@ function count(state: EditorState) {
 }
 
 const stateFor = (path: string, text: string) =>
-  noteState(noteName(path), text, (state, edited) => {
-    states.set(path, state);
-    count(state);
-    // Every edit counts, also one that goes back to what is on disk: an older text may be pending.
-    if (edited && saver.path === path) saver.edit(state.doc.toString());
-  }, followLink);
+  noteState(noteName(path), text, {
+    onChange(state, edited) {
+      states.set(path, state);
+      count(state);
+      // Every edit counts, also one that goes back to what is on disk: an older text may be pending.
+      if (edited && saver.path === path) saver.edit(state.doc.toString());
+    },
+    openLink: followLink,
+    openTag: (tag) => searchFor(tag),
+    image: (target) => imageUrl(target, path),
+    rename: (name) => void files.rename(path, name, true),
+  });
 
 function show(path: string, text: string) {
   saver.load(path, text);
@@ -119,72 +130,153 @@ function markActive() {
   }
 }
 
-/** Runs one navigation at a time, and never leaves a note with unsaved changes. */
+/** Navigation and file changes run one at a time, never over unsaved changes. */
 let queue = Promise.resolve();
-function navigate(move: () => string | null, gone = "Elige una nota") {
+function exclusive(task: () => Promise<void>) {
   queue = queue.then(async () => {
-    if (!(await saver.flush())) return;
-    const path = move();
-    if (!path) return showEmpty(gone);
-    if (path === saver.path) return render();
-    try {
-      show(path, await read(path));
-    } catch (error) {
-      tabs.close(path);
-      showEmpty(`No se pudo abrir ${path}: ${error}`);
-    }
-  });
+    if (!(await saver.flush())) return toast("Primero resuelve la nota que no se pudo guardar", "error");
+    await task();
+  }).catch((error) => toast(String(error), "error"));
   return queue;
 }
 
-const openNote = (path: string, newTab = false) => navigate(() => (tabs.visit(path, newTab), path));
-const closeTab = (path: string) => navigate(() => (states.delete(path), tabs.close(path)));
-const back = () => navigate(() => tabs.back() ?? tabs.active);
-const forward = () => navigate(() => tabs.forward() ?? tabs.active);
+/** Shows the active tab, reading it from disk if it is not the note on screen. */
+async function sync(gone = "Elige una nota") {
+  const path = tabs.active;
+  if (!path) return showEmpty(gone);
+  if (path === saver.path) return render();
+  try {
+    show(path, await read(path));
+  } catch (error) {
+    tabs.close(path);
+    showEmpty(`No se pudo abrir ${path}: ${error}`);
+  }
+}
 
+const navigate = (move: () => void) => exclusive(async () => (move(), await sync()));
+const openNote = (path: string, newTab = false) => navigate(() => tabs.visit(path, newTab));
+const closeTab = (path: string) => navigate(() => (states.delete(path), tabs.close(path)));
+const back = () => navigate(() => tabs.back());
+const forward = () => navigate(() => tabs.forward());
+
+const files = fileActions({
+  entries: () => entries,
+  exclusive,
+  reload: async () => void (await openVault()),
+  async moved(moved) {
+    // Links may have changed in any note, so cached editors are dropped.
+    states.clear();
+    tabs.rename(moved);
+    saver.load("", "");
+    await sync();
+  },
+  async removed(gone) {
+    if (saver.path && gone.has(saver.path)) saver.load("", "");
+    for (const path of gone) states.delete(path);
+    tabs.remove(gone);
+    await sync();
+  },
+  open: openNote,
+  focusTitle,
+});
+
+function focusTitle() {
+  const title = document.querySelector<HTMLElement>(".cm-title");
+  if (!title) return;
+  title.focus();
+  getSelection()?.selectAllChildren(title);
+}
+
+/** An unresolved link creates its note, as in Obsidian. */
 function followLink(target: string) {
-  const path = resolveLink(target, notes, saver.path ?? "");
-  if (path) void openNote(path);
-  else status.textContent = `No existe la nota «${target}»`;
+  const from = saver.path ?? "";
+  const path = resolveLink(target, [...entries.notes, ...entries.assets], from);
+  if (path) {
+    if (path.toLowerCase().endsWith(".md")) void openNote(path);
+    else toast("Aether todavía no abre este tipo de archivo");
+    return;
+  }
+  const name = target.split(/\\?\|/)[0].split("#")[0].trim().replace(/\.md$/i, "");
+  const problem = name.split("/").map(invalidName).find(Boolean);
+  if (problem) return toast(problem, "error");
+  const wanted = `${name.includes("/") ? name : join(parent(from), name)}.md`;
+  void files.create(wanted).catch((error) => toast(String(error), "error"));
 }
 
 function renderTree() {
   if (query.value.trim()) return;
   const opened = new Set([...list.querySelectorAll<HTMLDetailsElement>("details[open]")].map((d) => d.dataset.folder!));
-  list.replaceChildren(tree(notes, (path) => void openNote(path), opened));
+  list.replaceChildren(tree(entries.notes, entries.folders, (path, newTab) => void openNote(path, newTab), opened));
   markActive();
 }
 
 async function openVault(path?: string): Promise<boolean> {
   try {
-    const opened = await invoke<{ root: string; notes: string[] } | null>("open_vault", { path });
+    const opened = await invoke<(Entries & { root: string }) | null>("open_vault", { path });
     if (!opened) return false;
-    const changed = path !== undefined || opened.notes.join("\n") !== notes.join("\n");
-    notes = opened.notes;
-    $("pick").textContent = opened.root.split(/[\\/]/).filter(Boolean).at(-1)!;
+    const { root, ...next } = opened;
+    const changed = path !== undefined || JSON.stringify(next) !== JSON.stringify(entries);
+    entries = next;
+    setAssets(next.assets, path !== undefined);
+    $("vault-name").textContent = root.split(/[\\/]/).filter(Boolean).at(-1)!;
     if (changed) renderTree();
     return true;
   } catch (error) {
-    status.textContent = String(error);
+    toast(String(error), "error");
     return false;
   }
 }
 
 /** Picks up changes made by other programs while we were away. */
 async function refresh() {
-  if (!(await openVault())) return;
+  if (document.querySelector(".rename") || !(await openVault())) return;
   const path = saver.path;
-  if (!path || saver.dirty || !notes.includes(path)) return;
+  if (!path || saver.dirty || !entries.notes.includes(path)) return;
   const text = await read(path);
   if (saver.path === path && !saver.dirty && text !== saver.base) show(path, text);
 }
+
+function searchFor(text: string) {
+  showView("search");
+  query.value = text;
+  query.dispatchEvent(new Event("input"));
+}
+
+/** The folder where "new" creates things: that of the open note. */
+const here = () => parent(tabs.active ?? "");
+
+function startRename(entry: Entry) {
+  editName(entry, (name) => void files.rename(entry.path, name, entry.isNote));
+}
+
+async function newFolder(folder: string) {
+  const path = await files.newFolder(folder);
+  if (!path) return;
+  query.value = "";
+  renderTree();
+  const node = list.querySelector<HTMLDetailsElement>(`details[data-folder="${CSS.escape(path)}"]`);
+  if (!node) return;
+  for (let up = node.parentElement; up && up !== list; up = up.parentElement)
+    if (up instanceof HTMLDetailsElement) up.open = true;
+  node.scrollIntoView({ block: "nearest" });
+  startRename({ path, isNote: false, node: node.querySelector("summary")! });
+}
+
+bindTree(list, {
+  open: (path, newTab) => void openNote(path, newTab),
+  newNote: (folder) => void files.newNote(folder),
+  newFolder: (folder) => void newFolder(folder),
+  startRename,
+  remove: (path, isNote) => void files.remove(path, isNote),
+  move: (from, to) => void files.relocate(from, to),
+});
 
 $("pick").onclick = async () => {
   const folder = await pickFolder({ directory: true });
   if (typeof folder !== "string" || !(await saver.flush())) return;
   query.value = "";
   list.replaceChildren();
-  if (!(await openVault(folder))) return renderTree();
+  if (!(await openVault(folder))) return void (await openVault());
   tabs.clear();
   states.clear();
   showEmpty("Elige una nota");
@@ -218,7 +310,7 @@ query.oninput = async () => {
   const none = document.createElement("div");
   none.className = "hint";
   none.textContent = "Sin resultados";
-  list.replaceChildren(...(hits.length ? hits.map((p) => noteButton(p, noteName(p), (path) => void openNote(path))) : [none]));
+  list.replaceChildren(...(hits.length ? hits.map((p) => noteButton(p, noteName(p), (path, newTab) => void openNote(path, newTab))) : [none]));
   markActive();
 };
 query.onkeydown = (event) => {
@@ -230,7 +322,7 @@ query.onkeydown = (event) => {
 let selected = 0;
 function showMatches() {
   const words = nameInput.value.toLowerCase().split(/\s+/);
-  const found = notes.filter((p) => words.every((w) => p.toLowerCase().includes(w))).slice(0, 30);
+  const found = entries.notes.filter((p) => words.every((w) => p.toLowerCase().includes(w))).slice(0, 30);
   $("matches").replaceChildren(...found.map((path) => {
     const button = noteButton(path, noteName(path), pick);
     const where = document.createElement("small");
@@ -279,6 +371,12 @@ function layout() {
 const toggle = (key: string) => (flag(key, !flag(key)), layout());
 
 $("quick").onclick = quickOpen;
+$("new-note").onclick = () => void files.newNote(here());
+$("new-folder").onclick = () => void newFolder(here());
+// The browser's own menu (reload, inspect...) only makes sense where there is text to edit.
+window.addEventListener("contextmenu", (event) => {
+  if (!(event.target as HTMLElement).closest("input, .cm-content")) event.preventDefault();
+});
 $("toggle").onclick = () => toggle("noSidebar");
 $("width").onclick = () => toggle("narrow");
 $("back").onclick = () => void back();
@@ -286,14 +384,19 @@ $("forward").onclick = () => void forward();
 $("collapse").onclick = () => list.querySelectorAll("details").forEach((d) => (d.open = false));
 
 window.addEventListener("keydown", (event) => {
+  if (event.key === "F2" && !list.contains(event.target as Node) && tabs.active) {
+    event.preventDefault();
+    return focusTitle();
+  }
   const key = event.key.toLowerCase();
   if (event.altKey && key === "arrowleft") void back();
   else if (event.altKey && key === "arrowright") void forward();
   else if (!event.ctrlKey) return;
   else if (key === "p") quickOpen();
+  else if (key === "n") void files.newNote(here());
   else if (key === "w" && tabs.active) void closeTab(tabs.active);
   else if (key === "\\") toggle("noSidebar");
-  else if (key === "f" && event.shiftKey) { flag("noSidebar", false); layout(); query.focus(); }
+  else if (key === "f" && event.shiftKey) { showView("search"); query.focus(); query.select(); }
   else return;
   event.preventDefault();
 }, true);
@@ -303,5 +406,32 @@ await getCurrentWindow().onCloseRequested(async (event) => {
   if (!(await saver.flush())) event.preventDefault();
 });
 
+/** The sidebar shows either the file tree or the search. */
+function showView(view: "files" | "search") {
+  flag("noSidebar", false);
+  layout();
+  document.body.dataset.view = view;
+  $("view-files").classList.toggle("active", view === "files");
+  $("view-search").classList.toggle("active", view === "search");
+}
+$("view-files").onclick = () => {
+  showView("files");
+  query.value = "";
+  renderTree();
+};
+$("view-search").onclick = () => {
+  showView("search");
+  query.focus();
+};
+$("reveal").onclick = markActive;
+$("help").onclick = () => shortcutsDialog([
+  ["Abrir nota", "Ctrl+P"], ["Nueva nota", "Ctrl+N"], ["Cerrar pestaña", "Ctrl+W"], ["Renombrar", "F2"],
+  ["Atrás / adelante", "Alt+← / Alt+→"], ["Buscar en las notas", "Ctrl+Shift+F"], ["Buscar en la nota", "Ctrl+F"],
+  ["Explorador", "Ctrl+\\"],
+]);
+for (const button of document.querySelectorAll<HTMLElement>(".soon"))
+  button.onclick = () => toast(`${button.dataset.soon ?? "Ajustes"}: todavía no está disponible`);
+
 layout();
+showView("files");
 showEmpty((await openVault()) ? "Elige una nota" : "Abre una carpeta para empezar");

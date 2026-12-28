@@ -32,7 +32,7 @@ export class TableWidget extends WidgetType {
         for (const span of spans(cell)) {
           if (span.kind === "text") td.append(span.text);
           else td.append(element("span", {
-            strong: "cm-strong", em: "cm-em", code: "cm-inline-code", link: "cm-link-text",
+            strong: "cm-strong", em: "cm-em", code: "cm-inline-code", link: "cm-link-text", mark: "cm-highlight",
           }[span.kind], span.text));
         }
         tr.append(td);
@@ -64,10 +64,45 @@ export class PropertiesWidget extends WidgetType {
   }
 }
 
+/** The note name above the text; editing it renames the note. */
 export class TitleWidget extends WidgetType {
-  constructor(readonly title: string) { super(); }
+  constructor(readonly title: string, readonly rename: (name: string) => void) { super(); }
   eq(other: TitleWidget) { return other.title === this.title; }
-  toDOM() { return element("div", "cm-title", this.title); }
+  toDOM(view: EditorView) {
+    // CodeMirror marks the widget itself as not editable, so the text box goes inside.
+    const wrap = element("div", "");
+    const box = element("div", "cm-title", this.title);
+    wrap.append(box);
+    box.contentEditable = "plaintext-only";
+    box.spellcheck = false;
+    box.onkeydown = (event) => {
+      if (event.key === "Escape") box.textContent = this.title;
+      if (event.key !== "Enter" && event.key !== "Escape") return;
+      event.preventDefault();
+      view.focus();
+    };
+    box.onblur = () => {
+      const name = (box.textContent ?? "").trim();
+      box.textContent = this.title; // the new name comes back with the renamed note
+      if (name && name !== this.title) this.rename(name);
+    };
+    return wrap;
+  }
+  ignoreEvent() { return true; }
+}
+
+export class ImageWidget extends WidgetType {
+  constructor(readonly target: string, readonly url: Promise<string>, readonly width: number | null) { super(); }
+  eq(other: ImageWidget) { return other.target === this.target && other.url === this.url && other.width === this.width; }
+  toDOM(view: EditorView) {
+    const image = document.createElement("img");
+    image.className = "cm-image";
+    image.alt = this.target;
+    if (this.width) image.width = this.width;
+    image.onload = () => view.requestMeasure();
+    this.url.then((url) => (image.src = url), () => (image.alt = `No se pudo leer ${this.target}`));
+    return image;
+  }
 }
 
 export class BulletWidget extends WidgetType {

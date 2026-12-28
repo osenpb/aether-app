@@ -1,20 +1,29 @@
-import { Folder, group } from "../lib/group";
+import { group, Folder } from "../lib/group";
 import { noteName } from "../lib/links";
+import { baseName, join, parent } from "../lib/names";
+import { menu } from "./ui";
 
 const byName = new Intl.Collator("es", { numeric: true, sensitivity: "base" }).compare;
 
-export function noteButton(path: string, label: string, open: (path: string) => void) {
+export function noteButton(path: string, label: string, open: (path: string, newTab: boolean) => void) {
   const button = document.createElement("button");
   button.textContent = label;
   button.title = path;
   button.dataset.path = path;
-  button.onclick = () => open(path);
+  button.draggable = true;
+  button.onclick = (event) => open(path, event.ctrlKey);
+  button.onauxclick = (event) => { if (event.button === 1) open(path, true); };
   return button;
 }
 
 /** Folder tree: folders first, then notes, both in natural order. Folders start closed. */
-export function tree(paths: string[], open: (path: string) => void, opened = new Set<string>()): DocumentFragment {
-  const build = (folder: Folder, prefix: string, parent: Node & ParentNode) => {
+export function tree(
+  notes: string[],
+  folders: string[],
+  open: (path: string, newTab: boolean) => void,
+  opened = new Set<string>(),
+): DocumentFragment {
+  const build = (folder: Folder, prefix: string, into: Node & ParentNode) => {
     for (const [name, child] of [...folder.folders].sort((a, b) => byName(a[0], b[0]))) {
       const key = prefix + name;
       const details = document.createElement("details");
@@ -22,16 +31,129 @@ export function tree(paths: string[], open: (path: string) => void, opened = new
       details.open = opened.has(key);
       const summary = document.createElement("summary");
       summary.textContent = name;
+      summary.draggable = true;
       const children = document.createElement("div");
       children.className = "children";
       details.append(summary, children);
-      parent.append(details);
+      into.append(details);
       build(child, `${key}/`, children);
     }
     for (const path of [...folder.notes].sort((a, b) => byName(noteName(a), noteName(b))))
-      parent.append(noteButton(path, noteName(path), open));
+      into.append(noteButton(path, noteName(path), open));
   };
   const root = document.createDocumentFragment();
-  build(group(paths), "", root);
+  build(group(notes, folders), "", root);
   return root;
+}
+
+export interface Entry { path: string; isNote: boolean; node: HTMLElement }
+
+function entryAt(target: EventTarget | null): Entry | null {
+  const node = (target as HTMLElement).closest<HTMLElement>("button[data-path], summary");
+  if (!node) return null;
+  if (node.dataset.path) return { path: node.dataset.path, isNote: true, node };
+  return { path: node.parentElement!.dataset.folder!, isNote: false, node };
+}
+
+/** Turns the label of a tree entry into a text box. */
+export function editName(entry: Entry, rename: (name: string) => void) {
+  const input = document.createElement("input");
+  input.className = "rename";
+  input.spellcheck = false;
+  input.value = entry.isNote ? noteName(entry.path) : baseName(entry.path);
+  entry.node.after(input);
+  entry.node.hidden = true;
+  let done = false;
+  const finish = (accept: boolean) => {
+    if (done) return;
+    done = true;
+    const value = input.value;
+    input.remove();
+    entry.node.hidden = false;
+    if (accept) rename(value);
+  };
+  input.onkeydown = (event) => {
+    event.stopPropagation();
+    if (event.key === "Enter") finish(true);
+    if (event.key === "Escape") finish(false);
+  };
+  // A click inside the box must not open or close the folder around it.
+  input.onclick = (event) => event.preventDefault();
+  input.onblur = () => finish(true);
+  input.focus();
+  input.select();
+}
+
+export interface TreeActions {
+  open(path: string, newTab: boolean): void;
+  newNote(folder: string): void;
+  newFolder(folder: string): void;
+  startRename(entry: Entry): void;
+  remove(path: string, isNote: boolean): void;
+  move(from: string, to: string): void;
+}
+
+/** Context menu, keyboard and drag and drop for the whole tree. */
+export function bindTree(list: HTMLElement, actions: TreeActions) {
+  list.addEventListener("contextmenu", (event) => {
+    event.preventDefault();
+    const entry = entryAt(event.target);
+    const folder = !entry ? "" : entry.isNote ? parent(entry.path) : entry.path;
+    const create = [
+      { label: "Nueva nota", hint: "Ctrl+N", run: () => actions.newNote(folder) },
+      { label: "Nueva carpeta", run: () => actions.newFolder(folder) },
+    ];
+    if (!entry) return menu(event.clientX, event.clientY, create);
+    menu(event.clientX, event.clientY, [
+      ...(entry.isNote ? [{ label: "Abrir en pestaña nueva", hint: "Ctrl+clic", run: () => actions.open(entry.path, true) }] : []),
+      ...create,
+      null,
+      { label: "Renombrar", hint: "F2", run: () => actions.startRename(entry) },
+      { label: "Eliminar", hint: "Supr", danger: true, run: () => actions.remove(entry.path, entry.isNote) },
+    ]);
+  });
+
+  list.addEventListener("keydown", (event) => {
+    const entry = entryAt(event.target);
+    if (!entry) return;
+    if (event.key === "F2") actions.startRename(entry);
+    else if (event.key === "Delete") actions.remove(entry.path, entry.isNote);
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+  });
+
+  let dragged: Entry | null = null;
+  const destination = (event: DragEvent) => {
+    const entry = entryAt(event.target);
+    const folder = !entry ? "" : entry.isNote ? parent(entry.path) : entry.path;
+    if (!dragged || parent(dragged.path) === folder) return null;
+    if (!dragged.isNote && `${folder}/`.startsWith(`${dragged.path}/`)) return null;
+    return folder;
+  };
+  const clear = () => {
+    list.classList.remove("drop");
+    list.querySelectorAll(".drop").forEach((node) => node.classList.remove("drop"));
+  };
+  list.addEventListener("dragstart", (event) => {
+    dragged = entryAt(event.target);
+    event.dataTransfer!.effectAllowed = "move";
+    event.dataTransfer!.setData("text/plain", dragged?.path ?? "");
+  });
+  list.addEventListener("dragover", (event) => {
+    clear();
+    const folder = destination(event);
+    if (folder === null) return;
+    event.preventDefault();
+    const target = folder ? list.querySelector(`details[data-folder="${CSS.escape(folder)}"]`) : list;
+    target?.classList.add("drop");
+  });
+  list.addEventListener("dragleave", (event) => { if (!list.contains(event.relatedTarget as Node)) clear(); });
+  list.addEventListener("dragend", () => { dragged = null; clear(); });
+  list.addEventListener("drop", (event) => {
+    event.preventDefault();
+    const folder = destination(event);
+    if (folder !== null && dragged) actions.move(dragged.path, join(folder, baseName(dragged.path)));
+    clear();
+  });
 }

@@ -59,3 +59,12 @@ describe("parsers", () => {
       .toEqual(["text:a ", "strong:b", "text: ", "code:c", "text: ", "link:e"]);
   });
 });
+
+describe("highlight, tags and embeds", () => {
+  it("hides the highlight marks and keeps code untouched", () => {
+    expect(visible("==a b== y `==c==` x == y")).toBe("a b y ==c== x == y");
+  });
+  it("leaves a note embed as a link when there is no image", () => {
+    expect(visible("![[Otra nota]]")).toBe("Otra nota");
+  });
+});
