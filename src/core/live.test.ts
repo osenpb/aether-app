@@ -2,7 +2,7 @@ import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
 import { liveDecorations } from "./live";
-import { cells, properties, spans } from "./markdown";
+import { cells, properties, spans } from "../lib/markdown";
 
 /** The document as it reads once the decorations hide or replace markup. */
 function visible(doc: string, cursor?: number) {

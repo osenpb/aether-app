@@ -4,11 +4,11 @@ import { open as pickFolder } from "@tauri-apps/plugin-dialog";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { noteState } from "./editor";
-import { noteName, resolveLink } from "./links";
-import { Saver, SaveState } from "./saver";
+import { noteName, resolveLink } from "../lib/links";
+import { Saver, SaveState } from "../lib/saver";
 import { noteButton, tree } from "./sidebar";
-import { Tabs } from "./tabs";
-import logo from "../assets/logo.svg";
+import { Tabs } from "../lib/tabs";
+import logo from "../../assets/logo.svg";
 import "./style.css";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;

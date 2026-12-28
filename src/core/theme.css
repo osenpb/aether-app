@@ -1,6 +1,6 @@
 /* Colours and type, taken from the user's Obsidian snippet "noto".
    Everything visual reads these variables: change them here to restyle Aether. */
-@font-face { font-family: "Outfit"; font-weight: 100 900; src: url("./fonts/Outfit.ttf") format("truetype"); }
+@font-face { font-family: "Outfit"; font-weight: 100 900; src: url("../fonts/Outfit.ttf") format("truetype"); }
 
 :root {
   color-scheme: dark;

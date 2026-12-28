@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { group } from "./sidebar";
+import { group } from "./group";
 import { Tabs } from "./tabs";
 
 describe("Tabs", () => {
