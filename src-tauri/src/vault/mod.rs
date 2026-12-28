@@ -6,6 +6,7 @@
 mod error;
 mod files;
 mod notes;
+mod settings;
 #[cfg(test)]
 mod testing;
 

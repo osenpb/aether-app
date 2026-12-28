@@ -123,3 +123,13 @@ pub fn delete_entry(current: State<Current>, path: String) -> Result<()> {
 pub fn read_asset(current: State<Current>, path: String) -> Result<Response> {
     current.vault()?.read_bytes(&path).map(Response::new)
 }
+
+#[tauri::command]
+pub fn read_settings(current: State<Current>) -> Result<Option<String>> {
+    current.vault()?.read_settings()
+}
+
+#[tauri::command]
+pub fn write_settings(current: State<Current>, text: String) -> Result<()> {
+    current.vault()?.write_settings(&text)
+}

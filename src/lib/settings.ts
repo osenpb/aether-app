@@ -1,0 +1,83 @@
+// The user's settings: defaults, and reading a file that may be old or hand-edited.
+
+export interface Appearance {
+  background: string;
+  sidebar: string;
+  text: string;
+  link: string;
+  code: string;
+  textFont: string;
+  monoFont: string;
+  textSize: number;
+  lineHeight: number;
+  readableWidth: boolean;
+}
+export interface EditorSettings { spellcheck: boolean; showTitle: boolean }
+export interface PluginSettings { enabled?: boolean; options: Record<string, boolean> }
+export interface Settings {
+  appearance: Appearance;
+  editor: EditorSettings;
+  plugins: Record<string, PluginSettings>;
+}
+
+export const TEXT_FONTS = ["Outfit", "Segoe UI", "Georgia", "Verdana"];
+export const MONO_FONTS = ["Consolas", "Cascadia Code", "Courier New"];
+export const RANGES = { textSize: [12, 24, 1], lineHeight: [1.2, 2, 0.05] } as const;
+
+export const defaults = (): Settings => ({
+  appearance: {
+    background: "#141715", sidebar: "#0f1210", text: "#d3d7da", link: "#8ab4f8", code: "#6cc7c9",
+    textFont: "Outfit", monoFont: "Consolas", textSize: 16, lineHeight: 1.55, readableWidth: false,
+  },
+  editor: { spellcheck: false, showTitle: true },
+  plugins: {},
+});
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** Copies over `target` the values of `source` that have the right type. */
+function merge<T extends object>(target: T, source: unknown): T {
+  if (!isObject(source)) return target;
+  const out = target as Record<string, unknown>;
+  for (const [key, fallback] of Object.entries(out)) {
+    const value = source[key];
+    if (typeof value === typeof fallback) out[key] = value;
+  }
+  return target;
+}
+
+/** `broken` means the text is not JSON, so it must not be written over. */
+export function parseSettings(text: string | null): { settings: Settings; broken: boolean } {
+  const settings = defaults();
+  if (text === null) return { settings, broken: false };
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return { settings, broken: true };
+  }
+  if (!isObject(data)) return { settings, broken: true };
+  merge(settings.appearance, data.appearance);
+  merge(settings.editor, data.editor);
+  const look = settings.appearance, base = defaults().appearance;
+  // These end up in CSS: only plain colours and known ranges.
+  for (const key of ["background", "sidebar", "text", "link", "code"] as const)
+    if (!/^#[0-9a-f]{6}$/i.test(look[key])) look[key] = base[key];
+  for (const key of ["textSize", "lineHeight"] as const)
+    look[key] = Math.min(RANGES[key][1], Math.max(RANGES[key][0], look[key]));
+  if (!TEXT_FONTS.includes(look.textFont)) look.textFont = base.textFont;
+  if (!MONO_FONTS.includes(look.monoFont)) look.monoFont = base.monoFont;
+  if (isObject(data.plugins)) {
+    for (const [id, entry] of Object.entries(data.plugins)) {
+      if (!isObject(entry)) continue;
+      const options = Object.entries(isObject(entry.options) ? entry.options : {})
+        .filter((pair): pair is [string, boolean] => typeof pair[1] === "boolean");
+      settings.plugins[id] = {
+        enabled: typeof entry.enabled === "boolean" ? entry.enabled : undefined,
+        options: Object.fromEntries(options),
+      };
+    }
+  }
+  return { settings, broken: false };
+}

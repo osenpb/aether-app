@@ -18,6 +18,8 @@ fn main() {
             commands::rename_entry,
             commands::delete_entry,
             commands::read_asset,
+            commands::read_settings,
+            commands::write_settings,
         ])
         .run(tauri::generate_context!())
         .expect("error al arrancar");
