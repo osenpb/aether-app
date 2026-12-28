@@ -10,11 +10,48 @@ export interface PluginOption {
   default: boolean;
 }
 
+export interface MenuItem { label: string; hint?: string; danger?: boolean; run: () => void }
+
+/** Notes and the interface, as far as a plugin may touch them. */
+export interface AppAccess {
+  /** Relative paths of every note. */
+  notes(): string[];
+  read(path: string): Promise<string>;
+  /** Fails if the file no longer holds `base`. */
+  write(path: string, text: string, base: string): Promise<void>;
+  create(path: string, text: string): Promise<void>;
+  createFolder(path: string): Promise<void>;
+  open(path: string): void;
+  menu(x: number, y: number, items: (MenuItem | null)[]): void;
+  error(message: string): void;
+}
+
+export interface BlockContext {
+  /** What is written between the fences. */
+  source: string;
+  /** The note that holds the block. */
+  note: string;
+  /** Rewrites what is between the fences. */
+  update(source: string): void;
+  app: AppAccess;
+}
+
+export type RenderBlock = (context: BlockContext) => HTMLElement;
+
+/** An entry plugins add to the "new" menu of the file tree. */
+export interface NewItem {
+  label: string;
+  run(folder: string, app: AppAccess): void;
+}
+
 /** What an active plugin adds to the app. */
 export interface PluginParts {
   /** Grammars for fenced code blocks. */
   codeLanguages?: LanguageDescription[];
   editor?: Extension;
+  /** Fenced blocks drawn by the plugin, by the language written after the fence. */
+  blocks?: Record<string, RenderBlock>;
+  newItems?: NewItem[];
 }
 
 export type ActivatePlugin = (options: Record<string, boolean>) => PluginParts;

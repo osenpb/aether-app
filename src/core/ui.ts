@@ -1,6 +1,6 @@
 // Menus, confirmations and notices, styled like the rest of the app.
 
-export interface MenuItem { label: string; hint?: string; danger?: boolean; run: () => void }
+import type { MenuItem } from "./plugins/api";
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text = "") => {
   const node = document.createElement(tag);

@@ -8,10 +8,11 @@ import { backend } from "./backend";
 import { byId } from "./dom";
 import { ImageCache } from "./editor/assets";
 import { fileActions } from "./files";
+import type { AppAccess, NewItem } from "./plugins/api";
 import { loadPlugins } from "./plugins/host";
 import { SettingsStore } from "./settings-store";
 import { bindShortcuts, Shortcut } from "./shortcuts";
-import { shortcutsDialog, toast } from "./ui";
+import { menu, shortcutsDialog, toast } from "./ui";
 import { createExplorer } from "./views/explorer";
 import { createLayout } from "./views/layout";
 import { NotePane } from "./views/note-pane";
@@ -24,7 +25,28 @@ import "./styles/index.css";
 const images = new ImageCache();
 let vault = "";
 
+/** What plugins can do, built on the same commands the app uses. */
+const app: AppAccess = {
+  notes: () => workspace.entries.notes,
+  read: (path) => backend.read(path),
+  write: async (path, text, base) => void (await backend.save(path, text, base)),
+  async create(path, text) {
+    await backend.createNote(path);
+    if (text) await backend.save(path, text, "");
+    await workspace.load();
+  },
+  async createFolder(path) {
+    await backend.createFolder(path);
+    await workspace.load();
+  },
+  open: (path) => void workspace.open(path),
+  menu,
+  error: (message) => toast(message, "error"),
+};
+let newItems: NewItem[] = [];
+
 const pane = new NotePane({
+  app,
   edit: (path, text) => workspace.edit(path, text),
   openLink: (target) => followLink(target),
   openTag: (tag) => {
@@ -70,7 +92,9 @@ async function applySettings({ appearance, editor, plugins: chosen }: Settings) 
   builtFrom = key;
   const run = ++buildRun;
   const parts = await loadPlugins(plugins, settings.current, (message) => toast(message, "error"));
-  if (run === buildRun) pane.configure({ ...editor, ...parts });
+  if (run !== buildRun) return;
+  newItems = parts.newItems;
+  pane.configure({ ...editor, ...parts });
 }
 
 const files = fileActions(workspace, () => pane.focusTitle());
@@ -93,6 +117,7 @@ const explorer = createExplorer({
   rename: (path, name, isNote) => void files.rename(path, name, isNote),
   remove: (path, isNote) => void files.remove(path, isNote),
   move: (from, to) => void files.relocate(from, to),
+  extraItems: (folder) => newItems.map((item) => ({ label: item.label, run: () => item.run(folder, app) })),
 });
 
 const layout = createLayout(() => pane.measure());

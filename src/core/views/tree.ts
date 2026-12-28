@@ -1,6 +1,7 @@
 import { group, Folder } from "../../lib/group";
 import { noteName } from "../../lib/links";
 import { baseName, join, parent } from "../../lib/names";
+import type { MenuItem } from "../plugins/api";
 import { menu } from "../ui";
 
 const byName = new Intl.Collator("es", { numeric: true, sensitivity: "base" }).compare;
@@ -91,6 +92,8 @@ export interface TreeActions {
   startRename(entry: Entry): void;
   remove(path: string, isNote: boolean): void;
   move(from: string, to: string): void;
+  /** Entries added by plugins to the create section. */
+  extraItems(folder: string): MenuItem[];
 }
 
 /** Context menu, keyboard and drag and drop for the whole tree. */
@@ -102,6 +105,7 @@ export function bindTree(list: HTMLElement, actions: TreeActions) {
     const create = [
       { label: "Nueva nota", hint: "Ctrl+N", run: () => actions.newNote(folder) },
       { label: "Nueva carpeta", run: () => actions.newFolder(folder) },
+      ...actions.extraItems(folder),
     ];
     if (!entry) return menu(event.clientX, event.clientY, create);
     menu(event.clientX, event.clientY, [

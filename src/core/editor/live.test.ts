@@ -3,7 +3,7 @@ import { java } from "@codemirror/lang-java";
 import { LanguageDescription } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import { describe, expect, it } from "vitest";
-import { liveDecorations } from "./live";
+import { blockRenderers, liveDecorations } from "./live";
 import { cells, properties, spans } from "../../lib/markdown";
 
 /** The document as it reads once the decorations hide or replace markup. */
@@ -85,5 +85,22 @@ describe("with a grammar inside code blocks", () => {
       if (deco.spec.class) classes.push(deco.spec.class);
     });
     expect(classes.filter((c) => /wikilink|tag|highlight/.test(c))).toEqual([]);
+  });
+});
+
+describe("plugin blocks", () => {
+  const draw = () => null as unknown as HTMLElement;
+  const widgets = (doc: string) => {
+    const state = EditorState.create({
+      doc, extensions: [markdown({ base: markdownLanguage }), blockRenderers.of({ x: draw })],
+    });
+    let count = 0;
+    liveDecorations(state, false).between(0, doc.length, (_, __, deco) => { if (deco.spec.widget) count++; });
+    return count;
+  };
+  it("replaces only closed blocks of its language", () => {
+    expect(widgets("```x\na: 1\n```")).toBe(1);
+    expect(widgets("```y\na\n```")).toBe(0);
+    expect(widgets("```x\na: 1")).toBe(0);
   });
 });

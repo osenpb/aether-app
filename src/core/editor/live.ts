@@ -1,7 +1,7 @@
 // Live formatting: markup is hidden or drawn except where the cursor is.
 import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
 import { EditorState, Facet, Range, StateEffect, StateField } from "@codemirror/state";
-import { Decoration, DecorationSet, EditorView } from "@codemirror/view";
+import { Decoration, DecorationSet, EditorView, WidgetType } from "@codemirror/view";
 import type { SyntaxNode } from "@lezer/common";
 import {
   BulletWidget, CalloutLabel, CheckWidget, ImageWidget, PropertiesWidget, RuleWidget, TableWidget,
@@ -13,6 +13,37 @@ const WIKILINK = /(!?)\[\[([^\[\]\n]+)\]\]/g;
 const MARKDOWN_IMAGE = /!\[([^\]\n]*)\]\(<?([^)\n>]+?)>?\)/g;
 const HIGHLIGHT = /==(?=[^\s=])([^\n]*?[^\s=])==/g;
 const TAG = /(?<=^|\s)#([\p{L}\p{N}_\/-]*[\p{L}_\/-][\p{L}\p{N}_\/-]*)/gmu;
+
+/** Draws a fenced block for a plugin; `update` rewrites what is between its fences. */
+export type DrawBlock = (source: string, update: (source: string) => void) => HTMLElement;
+export const blockRenderers = Facet.define<Record<string, DrawBlock>, Record<string, DrawBlock>>({
+  combine: (values) => Object.assign({}, ...values),
+});
+
+class PluginBlock extends WidgetType {
+  constructor(readonly language: string, readonly source: string, readonly draw: DrawBlock) { super(); }
+  eq(other: PluginBlock) {
+    return other.language === this.language && other.source === this.source && other.draw === this.draw;
+  }
+  toDOM(view: EditorView) {
+    const wrap = document.createElement("div");
+    wrap.className = "cm-plugin-block";
+    const update = (source: string) => {
+      // Found again at the time of writing: the block may have moved.
+      const first = view.state.doc.lineAt(view.posAtDOM(wrap)).number;
+      for (let n = first + 1; n <= view.state.doc.lines; n++) {
+        const line = view.state.doc.line(n);
+        if (!/^\s*(```|~~~)\s*$/.test(line.text)) continue;
+        const from = view.state.doc.line(first).to + 1;
+        view.dispatch({ changes: { from: Math.min(from, line.from), to: line.from, insert: `${source}\n` } });
+        return;
+      }
+    };
+    wrap.append(this.draw(this.source, update));
+    return wrap;
+  }
+  ignoreEvent() { return true; }
+}
 
 /** Where the image of an embed comes from; null if the vault does not have it. */
 export const images = Facet.define<(target: string) => Promise<string> | null, (target: string) => Promise<string> | null>({
@@ -34,7 +65,7 @@ export function liveDecorations(state: EditorState, focused: boolean): Decoratio
     const first = doc.lineAt(from).number, last = doc.lineAt(to).number;
     for (let n = first; n <= last; n++) run(doc.line(n).from, n === first, n === last);
   };
-  const block = (from: number, to: number, widget: PropertiesWidget | TableWidget) => {
+  const block = (from: number, to: number, widget: WidgetType) => {
     out.push(Decoration.replace({ widget, block: true }).range(from, to));
     replaced.push([from, to]);
   };
@@ -81,6 +112,17 @@ export function liveDecorations(state: EditorState, focused: boolean): Decoratio
         return;
       }
       if (name === "FencedCode") {
+        const info = node.node.getChild("CodeInfo");
+        const language = info ? doc.sliceString(info.from, info.to).trim() : "";
+        const draw = state.facet(blockRenderers)[language];
+        const start = doc.lineAt(from).from, end = doc.lineAt(to).to;
+        const closed = doc.lineAt(to).number > doc.lineAt(from).number && /^\s*(```|~~~)\s*$/.test(doc.lineAt(to).text);
+        if (draw && closed && start === from && !touches(start, end)) {
+          const first = doc.lineAt(from).number + 1, last = doc.lineAt(to).number - 1;
+          const source = first <= last ? doc.sliceString(doc.line(first).from, doc.line(last).to) : "";
+          block(start, end, new PluginBlock(language, source, draw));
+          return false;
+        }
         eachLine(from, to, (pos, first, last) => lineClass(pos,
           `cm-codeblock${first ? " cm-codeblock-first" : ""}${last ? " cm-codeblock-last" : ""}`));
         if (!touches(from, to)) {

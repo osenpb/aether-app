@@ -6,8 +6,13 @@ import { noteName } from "../../lib/links";
 import { SaveState } from "../../lib/saver";
 import { byId, el } from "../dom";
 import { Features, NO_FEATURES, NoteHooks, noteState } from "../editor/editor";
+import type { DrawBlock } from "../editor/live";
+import type { AppAccess, RenderBlock } from "../plugins/api";
+
+export type PaneFeatures = Omit<Features, "blocks"> & { blocks: Record<string, RenderBlock> };
 
 export interface PaneActions {
+  app: AppAccess;
   edit(path: string, text: string): void;
   openLink(target: string): void;
   openTag(tag: string): void;
@@ -24,7 +29,7 @@ export class NotePane {
   private path = "";
   /** Editor state of each visited note, to come back to the same cursor and undo history. */
   private states = new Map<string, EditorState>();
-  private features: Features = NO_FEATURES;
+  private features: PaneFeatures = { ...NO_FEATURES, blocks: {} };
 
   constructor(private actions: PaneActions) {}
 
@@ -60,7 +65,7 @@ export class NotePane {
   }
 
   /** Rebuilds the editor with other settings or plugins, keeping text and cursor. */
-  configure(features: Features) {
+  configure(features: PaneFeatures) {
     this.features = features;
     this.states.clear();
     if (!this.view) return;
@@ -115,6 +120,11 @@ export class NotePane {
       image: (target) => this.actions.image(target, path),
       rename: (name) => this.actions.rename(path, name),
     };
-    return noteState(noteName(path), text, hooks, this.features);
+    // A renderer is told which note it is in.
+    const blocks = Object.fromEntries(Object.entries(this.features.blocks).map(([language, render]) => {
+      const draw: DrawBlock = (source, update) => render({ source, update, note: path, app: this.actions.app });
+      return [language, draw];
+    }));
+    return noteState(noteName(path), text, hooks, { ...this.features, blocks });
   }
 }

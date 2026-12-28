@@ -5,7 +5,7 @@ import { search, searchKeymap } from "@codemirror/search";
 import { EditorState, Extension } from "@codemirror/state";
 import { Decoration, EditorView, keymap } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
-import { images, livePreview } from "./live";
+import { blockRenderers, DrawBlock, images, livePreview } from "./live";
 import { TitleWidget } from "./widgets";
 
 // Sizes and colours of blocks come from line classes; this only styles the text runs.
@@ -30,8 +30,9 @@ export interface Features {
   showTitle: boolean;
   codeLanguages: LanguageDescription[];
   editor: Extension[];
+  blocks: Record<string, DrawBlock>;
 }
-export const NO_FEATURES: Features = { spellcheck: false, showTitle: true, codeLanguages: [], editor: [] };
+export const NO_FEATURES: Features = { spellcheck: false, showTitle: true, codeLanguages: [], editor: [], blocks: {} };
 
 export function noteState(title: string, doc: string, hooks: NoteHooks, features: Features) {
   const widget = new TitleWidget(title, hooks.rename);
@@ -47,6 +48,7 @@ export function noteState(title: string, doc: string, hooks: NoteHooks, features
       features.showTitle ? EditorView.decorations.of(heading) : [],
       EditorView.contentAttributes.of({ spellcheck: String(features.spellcheck) }),
       features.editor,
+      blockRenderers.of(features.blocks),
       images.of(hooks.image),
       livePreview(hooks.openLink, hooks.openTag),
       EditorView.lineWrapping,

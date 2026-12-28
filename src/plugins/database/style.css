@@ -1,0 +1,44 @@
+/* Notion's palette as pastels, tuned for a dark background. */
+.gris { --tone: #b8bcb9; }
+.marrón { --tone: #d4a98c; }
+.naranja { --tone: #ffb37a; }
+.amarillo { --tone: #f5d77a; }
+.verde { --tone: #9ad7a8; }
+.azul { --tone: #93c5fd; }
+.morado { --tone: #c4a7f5; }
+.rosa { --tone: #f4a9cc; }
+.rojo { --tone: #f7a39b; }
+
+.db { white-space: normal; padding: 4px 0 14px; user-select: none; }
+.db button { line-height: 1.4; }
+.db-bar { display: flex; gap: 4px; border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-bottom: 8px; }
+.db-bar button { padding: 3px 10px; color: var(--muted); }
+.db-bar button.active { background: var(--hover); color: var(--text); }
+.db .pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 9px; border-radius: 6px; font-size: 13px; white-space: nowrap; background: color-mix(in srgb, var(--tone) 22%, transparent); color: color-mix(in srgb, var(--tone) 75%, #fff); }
+.db button.pill:hover { background: color-mix(in srgb, var(--tone) 34%, transparent); }
+.db .remove { opacity: 0; padding: 0 1px; }
+.db .pill:hover .remove { opacity: .8; }
+.db .new { padding: 5px 8px; color: var(--muted); width: 100%; }
+.db .empty-cell { color: var(--faint); font-size: 13px; }
+.db small { color: var(--muted); font-size: 12px; }
+.db .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+
+.db table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.db th { text-align: left; font-weight: 400; color: var(--muted); border-block: 1px solid var(--border); padding: 6px 10px; }
+.db td { border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); padding: 4px 10px; vertical-align: middle; }
+.db td:last-child, .db th:last-child { border-right: 0; }
+.db td .name { font-weight: 600; text-align: left; }
+.db td .name:hover { text-decoration: underline; }
+.db td .cell { width: 100%; min-height: 24px; }
+.db input.date { width: 9.5em; padding: 1px 4px; background: transparent; border-color: transparent; font-size: 13px; color-scheme: dark; }
+.db input.date:hover, .db input.date:focus { border-color: var(--border); }
+.db input.add-tag { width: 3.5em; flex: 1; min-width: 3.5em; padding: 1px 4px; background: transparent; border-color: transparent; font-size: 13px; }
+.db input.add-tag:focus { border-color: var(--border); }
+
+.db .board { display: flex; gap: 10px; overflow-x: auto; align-items: flex-start; padding-bottom: 8px; }
+.db .column { width: 250px; flex: none; display: flex; flex-direction: column; gap: 7px; padding: 8px; border-radius: 10px; background: color-mix(in srgb, var(--tone) 6%, transparent); }
+.db .column.drop { outline: 1px dashed var(--tone); background: color-mix(in srgb, var(--tone) 13%, transparent); }
+.db .column header { display: flex; align-items: center; gap: 8px; }
+.db .card { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 9px 11px; background: var(--hover); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; font-size: 14px; }
+.db .card:hover { border-color: var(--raised); background: color-mix(in srgb, var(--raised) 60%, var(--hover)); }
+.db .card strong { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
