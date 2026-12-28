@@ -1,6 +1,6 @@
 // Menus, confirmations and notices, styled like the rest of the app.
 
-import type { MenuItem } from "./plugins/api";
+import type { Choice, MenuItem } from "./plugins/api";
 
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text = "") => {
   const node = document.createElement(tag);
@@ -61,6 +61,27 @@ export function confirmDialog(title: string, message: string, action: string): P
     dialog.onclose = () => { dialog.remove(); resolve(dialog.returnValue === "ok"); };
     dialog.showModal();
     cancel.focus();
+  });
+}
+
+export function chooseDialog(title: string, choices: Choice[]): Promise<string | null> {
+  const dialog = make("dialog", "choose");
+  const grid = make("div", "choices");
+  for (const choice of choices) {
+    const card = make("button", "choice");
+    card.dataset.id = choice.id;
+    const chips = make("span", "chips");
+    chips.append(...choice.chips.map((chip) => make("span", "", chip)));
+    card.append(make("strong", "", choice.label), make("small", "", choice.description), chips);
+    card.onclick = () => dialog.close(choice.id);
+    grid.append(card);
+  }
+  dialog.append(make("h3", "", title), grid);
+  document.body.append(dialog);
+  return new Promise((resolve) => {
+    dialog.onclose = () => { dialog.remove(); resolve(dialog.returnValue || null); };
+    dialog.onmousedown = (event) => { if (event.target === dialog) dialog.close(); };
+    dialog.showModal();
   });
 }
 

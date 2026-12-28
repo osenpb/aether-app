@@ -21,13 +21,13 @@ function scalar(value: string) {
   return plain ? value : JSON.stringify(value);
 }
 
-/** A string is a single value, an array a list; an empty one removes the property. */
-export function setProperty(text: string, key: string, value: string | string[]): string {
+/** A string is a single value, an array a list, a boolean a box; empty or false removes the property. */
+export function setProperty(text: string, key: string, value: string | string[] | boolean): string {
   const eol = text.includes("\r\n") ? "\r\n" : "\n";
-  const empty = value.length === 0;
+  const empty = value === false || (value !== true && value.length === 0);
   const written = Array.isArray(value)
     ? [`${key}:`, ...value.map((item) => `  - ${scalar(item)}`)]
-    : [`${key}: ${scalar(value)}`];
+    : [`${key}: ${value === true ? "true" : scalar(String(value))}`];
   const match = find(text);
   if (!match) return empty ? text : ["---", ...written, "---", ""].join(eol) + text;
 

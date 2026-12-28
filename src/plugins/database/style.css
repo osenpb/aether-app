@@ -36,9 +36,26 @@
 .db input.add-tag:focus { border-color: var(--border); }
 
 .db .board { display: flex; gap: 10px; overflow-x: auto; align-items: flex-start; padding-bottom: 8px; }
-.db .column { width: 250px; flex: none; display: flex; flex-direction: column; gap: 7px; padding: 8px; border-radius: 10px; background: color-mix(in srgb, var(--tone) 6%, transparent); }
+.db .column { flex: 1 0 200px; max-width: 280px; display: flex; flex-direction: column; gap: 7px; padding: 8px; border-radius: 10px; background: color-mix(in srgb, var(--tone) 6%, transparent); }
 .db .column.drop { outline: 1px dashed var(--tone); background: color-mix(in srgb, var(--tone) 13%, transparent); }
 .db .column header { display: flex; align-items: center; gap: 8px; }
 .db .card { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 9px 11px; background: var(--hover); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; font-size: 14px; }
 .db .card:hover { border-color: var(--raised); background: color-mix(in srgb, var(--raised) 60%, var(--hover)); }
 .db .card strong { font-weight: 500; color: var(--text); overflow-wrap: anywhere; }
+
+.db-bar .tools { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.db input.search-rows { width: 150px; padding: 2px 8px; font-size: 13px; }
+.db .table-wrap { overflow-x: auto; }
+.db input.value { padding: 1px 4px; background: transparent; border-color: transparent; font-size: 13px; color-scheme: dark; }
+.db input.value:hover, .db input.value:focus { border-color: var(--border); }
+.db input.value.text { min-width: 9em; }
+.db input.value.number { width: 5.5em; }
+.db input.value.date { width: 9.5em; }
+.db input.box { width: 15px; height: 15px; accent-color: var(--text); cursor: pointer; }
+.db input.ask { padding: 4px 8px; font-size: 14px; }
+.db .stars { display: flex; white-space: nowrap; }
+.db .stars button { padding: 0 1px; color: var(--raised); }
+.db .stars button.on, .db .rating { color: #f5d77a; }
+.db .flag { color: #9ad7a8; }
+.db button.add-column { flex: none; padding: 8px 12px; color: var(--muted); white-space: nowrap; }
+.db .board > input.ask { width: 200px; flex: none; }

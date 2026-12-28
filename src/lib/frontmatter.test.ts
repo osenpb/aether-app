@@ -26,3 +26,11 @@ describe("setProperty", () => {
     expect(property(readProperties(out), "estado")).toEqual(["a: b #c"]);
   });
 });
+
+describe("boxes", () => {
+  it("writes a real YAML boolean, and removes it when unticked", () => {
+    const on = setProperty("x", "en-casa", true);
+    expect(on).toBe("---\nen-casa: true\n---\nx");
+    expect(setProperty(on, "en-casa", false)).toBe("---\n---\nx");
+  });
+});

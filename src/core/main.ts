@@ -12,7 +12,7 @@ import type { AppAccess, NewItem } from "./plugins/api";
 import { loadPlugins } from "./plugins/host";
 import { SettingsStore } from "./settings-store";
 import { bindShortcuts, Shortcut } from "./shortcuts";
-import { menu, shortcutsDialog, toast } from "./ui";
+import { chooseDialog, menu, shortcutsDialog, toast } from "./ui";
 import { createExplorer } from "./views/explorer";
 import { createLayout } from "./views/layout";
 import { NotePane } from "./views/note-pane";
@@ -42,6 +42,7 @@ const app: AppAccess = {
   open: (path) => void workspace.open(path),
   menu,
   error: (message) => toast(message, "error"),
+  choose: chooseDialog,
 };
 let newItems: NewItem[] = [];
 

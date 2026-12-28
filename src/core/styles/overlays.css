@@ -23,3 +23,13 @@ dialog::backdrop { background: #0007; }
 #matches { max-height: 50vh; overflow: auto; margin-top: 8px; }
 #matches button { padding-left: 10px; justify-content: space-between; gap: 16px; }
 #matches small { color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Chooser of templates */
+dialog.choose { width: min(640px, 92vw); padding: 20px; }
+.choose h3 { margin: 0 0 14px; font-weight: 600; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+button.choice { flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; text-align: left; }
+button.choice:hover, button.choice:focus-visible { background: var(--hover); border-color: var(--muted); outline: none; }
+.choice small { color: var(--muted); }
+.choice .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.choice .chips span { padding: 1px 8px; font-size: 12px; background: var(--raised); border-radius: 6px; }

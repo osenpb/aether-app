@@ -12,6 +12,9 @@ export interface PluginOption {
 
 export interface MenuItem { label: string; hint?: string; danger?: boolean; run: () => void }
 
+/** A card of a chooser, such as a template. */
+export interface Choice { id: string; label: string; description: string; chips: string[] }
+
 /** Notes and the interface, as far as a plugin may touch them. */
 export interface AppAccess {
   /** Relative paths of every note. */
@@ -24,6 +27,8 @@ export interface AppAccess {
   open(path: string): void;
   menu(x: number, y: number, items: (MenuItem | null)[]): void;
   error(message: string): void;
+  /** Asks to pick one card; null if the user closes it. */
+  choose(title: string, choices: Choice[]): Promise<string | null>;
 }
 
 export interface BlockContext {
