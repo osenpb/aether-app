@@ -3,21 +3,32 @@
 <head><meta charset="utf-8"><title>Aether</title></head>
 <body>
   <aside>
-    <button id="pick">Abrir vault…</button>
-    <input id="query" placeholder="Buscar en las notas">
+    <div class="bar">
+      <button class="icon" id="quick" title="Abrir nota (Ctrl+P)"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h4"/></svg></button>
+      <button class="icon" id="collapse" title="Cerrar carpetas"><svg viewBox="0 0 24 24"><path d="M7 4l5 5 5-5M7 20l5-5 5 5"/></svg></button>
+    </div>
+    <div class="search"><input id="query" placeholder="Buscar en las notas  (Ctrl+Shift+F)" spellcheck="false"></div>
     <div id="list"></div>
+    <div class="vault"><button id="pick" title="Cambiar de vault">Abrir vault…</button></div>
   </aside>
   <main>
-    <header>
-      <span id="status">Abre una carpeta para empezar</span>
-      <span id="conflict" hidden>
-        <button id="reload">Recargar del disco</button>
-        <button id="overwrite">Guardar lo mío encima</button>
-      </span>
-    </header>
+    <div id="tabs"></div>
+    <div class="bar">
+      <button class="icon" id="toggle" title="Mostrar u ocultar el explorador (Ctrl+\)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+      <button class="icon" id="back" title="Atrás (Alt+←)"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <button class="icon" id="forward" title="Adelante (Alt+→)"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <div id="path"></div>
+      <button class="icon" id="width" title="Ancho de lectura"><svg viewBox="0 0 24 24"><path d="M4 5v14M20 5v14M8 12h8M10 9l-3 3 3 3M14 9l3 3-3 3"/></svg></button>
+    </div>
+    <div id="conflict" hidden>
+      <span>El archivo cambió fuera de Aether. Elige qué conservar.</span>
+      <button id="reload">Recargar del disco</button>
+      <button id="overwrite">Guardar lo mío encima</button>
+    </div>
     <div id="editor"></div>
+    <footer><span id="status"></span><span id="words"></span><span id="chars"></span><span id="dot"></span></footer>
   </main>
-  <dialog id="switcher"><input id="name" placeholder="Abrir nota…"><div id="matches"></div></dialog>
+  <dialog id="switcher"><input id="name" placeholder="Abrir nota…" spellcheck="false"><div id="matches"></div></dialog>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
