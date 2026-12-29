@@ -11,3 +11,13 @@ dialog.study .study-source { display: block; margin: 0 auto 8px; font-size: 12px
 .study-actions button { padding: 8px 18px; background: var(--hover); border: 1px solid var(--border); }
 .study-actions .again { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
 .study-actions .good { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+/* A card in the note: both faces share the space and it turns between them. */
+.cm-flip { position: relative; padding: 5px 0; perspective: 900px; white-space: normal; }
+.cm-editor .cm-flip-card { display: grid; width: 100%; padding: 0; transform-style: preserve-3d; transition: transform .35s; text-align: center; }
+.cm-flip-card.turned { transform: rotateX(180deg); }
+.cm-flip-card > span { grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: center; gap: 6px; min-height: 76px; padding: 12px 40px; white-space: pre-wrap; backface-visibility: hidden; background: var(--hover); border: 1px solid var(--border); border-radius: 12px; color: var(--text); }
+.cm-flip-card small { font: 600 10px var(--ui-font); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.cm-flip-card .front { font-weight: 600; }
+.cm-flip-card .back { transform: rotateX(180deg); color: var(--reading); border-color: color-mix(in srgb, var(--link) 50%, var(--border)); }
+.cm-editor .cm-flip-edit { position: absolute; top: 12px; right: 8px; padding: 2px 7px; color: var(--muted); opacity: 0; }
+.cm-flip:hover .cm-flip-edit, .cm-flip-edit:focus-visible { opacity: 1; }

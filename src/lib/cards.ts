@@ -27,26 +27,29 @@ function prose(text: string) {
   });
 }
 
-/** `question :: answer` on one line, or both around a line holding only `?`. */
-export function cardsOf(path: string, text: string): Card[] {
+/** `question :: answer` on one line, or both around a line holding only `?`. Lines count from 0. */
+export function cardSpans(text: string) {
   const lines = prose(text);
-  const found: Card[] = [];
-  const add = (question: string, answer: string) => {
-    if (question && answer) found.push({ id: identify(question), question, answer, path });
+  const found: { question: string; answer: string; from: number; to: number }[] = [];
+  const add = (question: string, answer: string, from: number, to: number) => {
+    if (question && answer) found.push({ question, answer, from, to });
   };
   lines.forEach((line, i) => {
     if (line.trim() === "?") {
       let from = i, to = i + 1;
       while (from > 0 && lines[from - 1].trim() && !/^#{1,6}\s/.test(lines[from - 1])) from--;
       while (to < lines.length && lines[to].trim() && !/^#{1,6}\s/.test(lines[to])) to++;
-      return add(lines.slice(from, i).join("\n").trim(), lines.slice(i + 1, to).join("\n").trim());
+      return add(lines.slice(from, i).join("\n").trim(), lines.slice(i + 1, to).join("\n").trim(), from, to - 1);
     }
     // Inline code is masked so that a `::` inside it is not a separator.
     const at = line.replace(/`[^`]*`/g, (code) => "x".repeat(code.length)).indexOf(" :: ");
-    if (at > 0) add(line.slice(0, at).replace(prefix, "").trim(), line.slice(at + 4).trim());
+    if (at > 0) add(line.slice(0, at).replace(prefix, "").trim(), line.slice(at + 4).trim(), i, i);
   });
   return found;
 }
+
+export const cardsOf = (path: string, text: string): Card[] =>
+  cardSpans(text).map(({ question, answer }) => ({ id: identify(question), question, answer, path }));
 
 export const dayOf = (date: Date) => date.toLocaleDateString("sv");
 export const isDue = (review: Review | undefined, today: Date) => !review || review.due <= dayOf(today);

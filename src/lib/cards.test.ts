@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardsOf, isDue, schedule } from "./cards";
+import { cardSpans, cardsOf, isDue, schedule } from "./cards";
 
 const today = new Date(2026, 11, 29);
 
@@ -10,6 +10,9 @@ describe("cards", () => {
       ["¿Qué es X?", "Una `a :: b`"],
       ["Pregunta larga", "Respuesta\nen dos líneas"],
     ]);
+  });
+  it("says which lines a card takes", () => {
+    expect(cardSpans("a :: b\n\nP\n?\nR1\nR2\n").map((c) => [c.from, c.to])).toEqual([[0, 0], [2, 5]]);
   });
   it("spaces a card out, and brings a failed one back today", () => {
     const first = schedule(undefined, "good", today);
