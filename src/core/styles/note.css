@@ -57,3 +57,10 @@
 .backlinks button.backlink:hover { background: var(--hover); }
 .backlinks strong { font-weight: 600; color: var(--text); }
 .backlinks span { color: var(--muted); overflow-wrap: anywhere; }
+
+/* The "/" menu */
+.cm-tooltip.cm-tooltip-autocomplete { background: var(--sidebar); border: 1px solid var(--raised); border-radius: 10px; padding: 4px; box-shadow: 0 12px 32px #0008; }
+.cm-editor .cm-tooltip.cm-tooltip-autocomplete > ul { font-family: var(--ui-font); min-width: 220px; max-height: 280px; }
+.cm-tooltip.cm-tooltip-autocomplete > ul > li { display: flex; justify-content: space-between; gap: 18px; padding: 5px 10px; border-radius: 6px; color: var(--text); }
+.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected] { background: var(--selected); color: var(--strong); }
+.cm-completionDetail { font-style: normal; color: var(--faint); margin: 0; }

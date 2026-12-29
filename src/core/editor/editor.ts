@@ -4,6 +4,7 @@ import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { search, searchKeymap } from "@codemirror/search";
 import { EditorState, Extension } from "@codemirror/state";
 import { Decoration, EditorView, keymap } from "@codemirror/view";
+import { slashMenu } from "./slash";
 import { tags as t } from "@lezer/highlight";
 import { DrawFooter, noteFooter } from "./footer";
 import { blockRenderers, DrawBlock, images, livePreview } from "./live";
@@ -44,6 +45,7 @@ export function noteState(title: string, doc: string, hooks: NoteHooks, features
     extensions: [
       history(),
       search(),
+      slashMenu,
       keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap, indentWithTab]),
       markdown({ base: markdownLanguage, codeLanguages: features.codeLanguages }),
       syntaxHighlighting(style),
