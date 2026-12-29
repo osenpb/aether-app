@@ -7,7 +7,7 @@
 .icon.soon:hover { opacity: 1; }
 
 /* Sidebar */
-aside { width: 290px; flex: none; display: flex; flex-direction: column; background: var(--sidebar); border-right: 1px solid var(--border); }
+aside { width: min(290px, 36vw); flex: none; display: flex; flex-direction: column; background: var(--sidebar); border-right: 1px solid var(--border); }
 body.no-sidebar aside { display: none; }
 .bar { border-color: var(--border); }
 .bar { display: flex; align-items: center; gap: 4px; height: 40px; flex: none; padding: 0 8px; }

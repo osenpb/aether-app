@@ -2,7 +2,7 @@
 .cm-editor { height: 100%; font-size: var(--text-size); }
 .cm-editor.cm-focused { outline: none; }
 .cm-editor .cm-scroller { font-family: var(--font); line-height: var(--line); }
-.cm-editor .cm-content { max-width: var(--note-width); width: 100%; margin: 0 auto; padding: 28px 42px 40vh; caret-color: var(--text); color: var(--reading); }
+.cm-editor .cm-content { max-width: var(--note-width); width: 100%; margin: 0 auto; padding: 28px min(42px, 4vw) 40vh; caret-color: var(--text); color: var(--reading); }
 .cm-editor .cm-line { padding: 0; }
 .cm-editor .cm-cursor { border-left: 2px solid var(--text); }
 .cm-title { font-size: 1.75em; font-weight: 600; color: var(--text); padding-bottom: 18px; line-height: 1.3; }
@@ -36,7 +36,7 @@
 .cm-table tr:nth-child(odd) td { background: var(--hover); }
 .cm-props { padding-bottom: 22px; cursor: text; }
 .cm-props h4 { margin: 0 0 6px; font-size: 1em; font-weight: 600; color: var(--text); }
-.cm-props div { display: grid; grid-template-columns: 150px 1fr; gap: 8px; padding: 3px 0; font-size: 14px; }
+.cm-props div { display: grid; grid-template-columns: min(150px, 35%) minmax(0, 1fr); gap: 8px; padding: 3px 0; font-size: 14px; }
 .cm-props dt { color: var(--muted); }
 .cm-props dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; color: var(--text); }
 .cm-props .chip { background: var(--hover); border-radius: 999px; padding: 0 10px; }
