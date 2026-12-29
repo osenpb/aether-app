@@ -17,6 +17,28 @@ export function noteButton(path: string, label: string, open: (path: string, new
   return button;
 }
 
+const TONES = ["#8aadf4", "#a6d189", "#e5c890", "#ee99a0", "#81c8e4", "#c6a0f6", "#f5a97f", "#8f86f0", "#8bd5ca"];
+
+/** "01 - Backend" is shown as "Backend": the number is only there to order it. */
+export const folderLabel = (name: string) => name.replace(/^\d+\s*[-.]\s*/, "") || name;
+
+function folderSummary(name: string, tone?: string) {
+  const summary = document.createElement("summary");
+  summary.draggable = true;
+  summary.title = name;
+  const label = document.createElement("span");
+  label.textContent = folderLabel(name);
+  if (tone) {
+    const chip = document.createElement("i");
+    chip.className = "chip";
+    chip.textContent = folderLabel(name)[0].toUpperCase();
+    chip.style.setProperty("--tone", tone);
+    summary.append(chip);
+  }
+  summary.append(label);
+  return summary;
+}
+
 /** Folder tree: folders first, then notes, both in natural order. Folders start closed. */
 export function tree(
   notes: string[],
@@ -25,14 +47,12 @@ export function tree(
   opened = new Set<string>(),
 ): DocumentFragment {
   const build = (folder: Folder, prefix: string, into: Node & ParentNode) => {
-    for (const [name, child] of [...folder.folders].sort((a, b) => byName(a[0], b[0]))) {
+    for (const [index, [name, child]] of [...folder.folders].sort((a, b) => byName(a[0], b[0])).entries()) {
       const key = prefix + name;
       const details = document.createElement("details");
       details.dataset.folder = key;
       details.open = opened.has(key);
-      const summary = document.createElement("summary");
-      summary.textContent = name;
-      summary.draggable = true;
+      const summary = folderSummary(name, prefix ? undefined : TONES[index % TONES.length]);
       const children = document.createElement("div");
       children.className = "children";
       details.append(summary, children);

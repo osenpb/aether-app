@@ -13,7 +13,7 @@ export function createLayout(resized: () => void) {
     setFlag(key, !flag(key));
     apply();
   };
-  byId("toggle").onclick = () => toggle("noSidebar");
+  byId("toggle").onclick = byId("show-sidebar").onclick = () => toggle("noSidebar");
   apply();
 
   return {

@@ -170,6 +170,7 @@ const shortcuts: Shortcut[] = [
   { label: "Tamaño normal", keys: "Ctrl 0", match: ctrlWith("0"), run: () => zoom(0) },
   { label: "Ajustes", keys: "Ctrl+,", run: () => openSettings() },
   { label: "Abrir nota", keys: "Ctrl+P", run: () => quickOpen() },
+  { label: "Abrir nota", keys: "Ctrl+K", run: () => quickOpen() },
   { label: "Nueva nota", keys: "Ctrl+N", run: () => newNote() },
   { label: "Cerrar pestaña", keys: "Ctrl+W", run: () => { const path = workspace.tabs.active; if (path) void workspace.close(path); } },
   {
@@ -212,8 +213,6 @@ byId("view-search").onclick = search;
 byId("help").onclick = () => shortcutsDialog(shortcutList());
 byId("settings").onclick = openSettings;
 byId("width").onclick = () => settings.update((s) => (s.appearance.readableWidth = !s.appearance.readableWidth));
-for (const button of document.querySelectorAll<HTMLElement>(".soon"))
-  button.onclick = () => toast(`${button.dataset.soon}: todavía no está disponible`);
 
 // The browser's own menu (reload, inspect...) only makes sense where there is text to edit.
 window.addEventListener("contextmenu", (event) => {
