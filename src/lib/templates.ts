@@ -47,3 +47,21 @@ resumen: ""
 
 ## Notas relacionadas
 `;
+
+/** The user's own templates are the notes of a top folder with this name. */
+const OWN = /^(\d+\s*-\s*)?(plantillas|templates)$/i;
+export const templateFolder = (folders: string[]) => folders.find((f) => !f.includes("/") && OWN.test(f)) ?? "Plantillas";
+export const isTemplate = (path: string) => path.includes("/") && OWN.test(path.split("/")[0]);
+
+/** `{{titulo}}`, `{{fecha}}` and `{{hora}}`, or their English names, are filled in. */
+export function fillTemplate(text: string, title: string, now: Date) {
+  const values: Record<string, string> = {
+    titulo: title, title,
+    fecha: now.toLocaleDateString("sv"), date: now.toLocaleDateString("sv"),
+    hora: now.toLocaleTimeString("sv").slice(0, 5), time: now.toLocaleTimeString("sv").slice(0, 5),
+  };
+  return text.replace(/\{\{\s*(titulo|título|title|fecha|date|hora|time)\s*\}\}/gi,
+    (_, key: string) => values[key.toLowerCase().replace("í", "i")]);
+}
+
+export const NEW_TEMPLATE = "---\nfecha: {{fecha}}\n---\n## Objetivo\n\n## Notas\n\n## Pendientes\n\n- [ ] \n";

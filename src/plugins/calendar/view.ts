@@ -1,6 +1,7 @@
 // A month in its own window; the chosen day lists what it holds.
 import type { AppAccess } from "../../core/plugins/api";
 import { datedItems, DayItem, monthDays } from "../../lib/calendar";
+import { isTemplate } from "../../lib/templates";
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = "") {
   const node = document.createElement(tag);
@@ -23,7 +24,7 @@ export async function showCalendar(app: AppAccess) {
   dialog.onclose = () => dialog.remove();
   dialog.showModal();
 
-  const paths = app.notes();
+  const paths = app.notes().filter((path) => !isTemplate(path));
   const texts = await Promise.all(paths.map((path) => app.read(path).catch(() => "")));
   const days = new Map<string, DayItem[]>();
   paths.forEach((path, i) => datedItems(path, texts[i], days));

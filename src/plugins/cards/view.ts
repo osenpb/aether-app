@@ -2,6 +2,7 @@
 import type { AppAccess } from "../../core/plugins/api";
 import { Card, cardsOf, Grade, isDue, schedule } from "../../lib/cards";
 import { noteName } from "../../lib/links";
+import { isTemplate } from "../../lib/templates";
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = "") {
   const node = document.createElement(tag);
@@ -23,7 +24,7 @@ export async function review(app: AppAccess) {
   dialog.onclose = () => dialog.remove();
   dialog.showModal();
 
-  const paths = app.notes();
+  const paths = app.notes().filter((path) => !isTemplate(path));
   const texts = await Promise.all(paths.map((path) => app.read(path).catch(() => "")));
   const all = paths.flatMap((path, i) => cardsOf(path, texts[i]));
   const folders = [...new Set(all.map((card) => card.path.split("/").slice(0, -1).join("/")))].sort();
