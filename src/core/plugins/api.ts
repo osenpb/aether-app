@@ -25,6 +25,8 @@ export interface AppAccess {
   create(path: string, text: string): Promise<void>;
   createFolder(path: string): Promise<void>;
   open(path: string): void;
+  /** Relative paths of every folder. */
+  folders(): string[];
   /** Relative paths of everything that is not a note. */
   assets(): string[];
   /** Fails with "exists" rather than replacing a file. */

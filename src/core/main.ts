@@ -41,6 +41,7 @@ const app: AppAccess = {
     await workspace.load();
   },
   open: (path) => void workspace.open(path),
+  folders: () => workspace.entries.folders,
   assets: () => workspace.entries.assets,
   async addFile(path, bytes) {
     await backend.addAsset(path, bytes);
