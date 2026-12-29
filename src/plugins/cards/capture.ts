@@ -91,6 +91,36 @@ export async function capture(app: AppAccess) {
   }
   if (pending.childElementCount) pending.prepend(el("span", "", "¿Es una de las que te faltaban?"));
 
+  // The dictionary writes the meaning, as long as it has not been written by hand.
+  const senses = el("div", "vocab-senses");
+  let proposed = "", asked = 0;
+  const use = (definition: { word: string; meaning: string }) => {
+    word.input.value = definition.word;
+    meaning.input.value = proposed = definition.meaning;
+    for (const other of senses.querySelectorAll("button")) other.classList.toggle("on", other.dataset.meaning === proposed);
+    problem.textContent = "";
+    meaning.input.focus();
+  };
+  const define = async () => {
+    const request = ++asked, wanted = word.input.value.trim();
+    const found = wanted ? await app.define(wanted).catch((error) => { app.error(String(error)); return null; }) : null;
+    if (request !== asked || !dialog.isConnected) return;
+    const untouched = !meaning.input.value || meaning.input.value === proposed;
+    if (untouched) meaning.input.value = proposed = "";
+    senses.replaceChildren(...(found ?? []).map((definition) => {
+      const option = el("button");
+      option.type = "button";
+      option.dataset.meaning = definition.meaning;
+      const same = definition.word === wanted.toLowerCase();
+      option.append(el("small", "", same ? definition.kind : `${definition.word} · ${definition.kind}`), definition.meaning);
+      option.onclick = () => use(definition);
+      return option;
+    }));
+    if (found && !found.length) senses.append(el("span", "", "No está en el diccionario: escribe tú el significado."));
+    if (untouched && found?.length) use(found[0]);
+  };
+  word.input.onchange = () => void define();
+
   const problem = el("p", "vocab-problem");
   const swap = el("button", "vocab-swap"), cancel = el("button", "", "Cancelar"), save = el("button", "vocab-save", "Guardar");
   swap.type = cancel.type = "button";
@@ -99,7 +129,7 @@ export async function capture(app: AppAccess) {
   const show = () => {
     title.textContent = missing ? "Una palabra que me falta" : "Añadir al vocabulario";
     swap.textContent = missing ? "Ya sé cómo se dice" : "No sé cómo se dice";
-    for (const row of [word.row, meaning.row, example.row, pending]) row.hidden = missing;
+    for (const row of [word.row, meaning.row, senses, example.row, pending]) row.hidden = missing;
     phrase.row.hidden = !missing;
     problem.textContent = "";
     (missing ? phrase.input : word.input.value ? meaning.input : word.input).focus();
@@ -138,10 +168,11 @@ export async function capture(app: AppAccess) {
 
   const actions = el("div", "vocab-actions");
   actions.append(swap, cancel, save);
-  form.append(title, phrase.row, word.row, meaning.row, example.row, pending, problem, actions);
+  form.append(title, phrase.row, word.row, meaning.row, senses, example.row, pending, problem, actions);
   dialog.append(form);
   document.body.append(dialog);
   dialog.onclose = () => dialog.remove();
   dialog.showModal();
   show();
+  void define();
 }

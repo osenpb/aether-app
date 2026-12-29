@@ -68,7 +68,9 @@ export async function review(app: AppAccess) {
     }
     const body = el("div", "study-card");
     if (card.type) body.append(el("small", "study-kind", "¿Qué palabra es?"));
-    body.append(el("p", "study-question", card.question));
+    // A definition may use the word it defines.
+    const question = card.type && !shown ? mask(card.question, card.answer) || card.question : card.question;
+    body.append(el("p", "study-question", question));
     // The example helps recall, as long as it does not give the word away.
     const hint = card.example && (card.type ? mask(card.example, card.answer) : card.example);
     const example = shown ? card.example : card.type ? hint : "";

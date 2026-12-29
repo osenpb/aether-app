@@ -17,6 +17,7 @@ import { byId } from "./dom";
 import { ImageCache } from "./editor/assets";
 import { fileActions } from "./files";
 import type { AppAccess, NewItem, PluginCommand } from "./plugins/api";
+import type { Definition } from "../lib/dictionary";
 import { loadPlugins } from "./plugins/host";
 import { SettingsStore } from "./settings-store";
 import { bindShortcuts, ctrlWith, Shortcut } from "./shortcuts";
@@ -65,6 +66,7 @@ const app: AppAccess = {
   },
   closeBeside: () => pane.closePanel(),
   current: () => pane.current,
+  define: async (word) => (definers.length ? definers[0](word) : null),
   notify: (message) => toast(message),
   selectionActions: () => commands.filter((c) => c.onSelection).map((c) => ({ label: c.onSelection!, run: () => c.run(app) })),
   editNote: (note, change) => pane.editNote(note, change),
@@ -121,6 +123,7 @@ async function attach(file: File, note: string) {
   return `![[${unique ? short : path}]]`;
 }
 let commands: PluginCommand[] = [];
+let definers: ((word: string) => Promise<Definition[]>)[] = [];
 let openers: ((path: string, anchor: string, app: AppAccess) => boolean)[] = [];
 
 /** The recent notes of this vault; they stay out of the vault, being of no use to anyone else. */
@@ -257,6 +260,7 @@ async function applySettings({ appearance, editor, plugins: chosen }: Settings) 
   newItems = parts.newItems;
   commands = parts.commands;
   openers = parts.openers;
+  definers = parts.definers;
   // The table of shortcuts is read on every key: those of the plugins are swapped in place.
   shortcuts.splice(fixedShortcuts, Infinity, ...commands.filter((c) => c.keys)
     .map((c) => ({ label: c.label, keys: c.keys!, run: () => c.run(app) })));

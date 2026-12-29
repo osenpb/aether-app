@@ -45,3 +45,8 @@ dialog.vocab { width: min(460px, 92vw); padding: 18px; }
 .vocab-actions button { padding: 7px 16px; border: 1px solid var(--border); }
 .vocab-actions .vocab-swap { margin-right: auto; border: 0; padding-left: 0; color: var(--link); }
 .vocab-actions .vocab-save { background: var(--hover); }
+.vocab-senses { display: flex; flex-direction: column; flex-shrink: 0; gap: 2px; max-height: 150px; overflow: auto; margin-top: -6px; font-size: 12px; color: var(--muted); }
+.vocab-senses:empty { display: none; }
+.vocab-senses button { display: block; flex-shrink: 0; width: 100%; padding: 5px 9px; text-align: left; white-space: normal; color: var(--muted); border: 1px solid transparent; }
+.vocab-senses button.on { background: var(--selected); color: var(--text); }
+.vocab-senses small { margin-right: 6px; font-style: italic; color: var(--faint); }

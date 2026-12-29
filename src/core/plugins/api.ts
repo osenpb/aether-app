@@ -3,6 +3,7 @@
 import type { LanguageDescription } from "@codemirror/language";
 import type { Extension } from "@codemirror/state";
 import type { Review } from "../../lib/cards";
+import type { Definition } from "../../lib/dictionary";
 
 export interface PluginOption {
   key: string;
@@ -37,6 +38,8 @@ export interface AppAccess {
   /** Opens the note with `panel` next to it, until another note takes its place. */
   beside(note: string, panel: HTMLElement, closed: () => void): Promise<void>;
   closeBeside(): void;
+  /** Meanings of a word; null if no plugin offers a dictionary. */
+  define(word: string): Promise<Definition[] | null>;
   /** The path of the open note, or nothing. */
   current(): string;
   /** A short notice that something was done. */
@@ -100,6 +103,8 @@ export interface PluginParts {
   blocks?: Record<string, RenderBlock>;
   newItems?: NewItem[];
   commands?: PluginCommand[];
+  /** The meanings of a word, the most usual first. */
+  define?(word: string): Promise<Definition[]>;
   /** Follows a link to a file the app does not show itself; true if taken care of. */
   opens?(path: string, anchor: string, app: AppAccess): boolean;
 }
