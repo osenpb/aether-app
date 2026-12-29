@@ -1,14 +1,16 @@
 // The sidebar: file tree or search results.
 import { noteName } from "../../lib/links";
+import { snippet } from "../../lib/snippet";
 import type { Entries } from "../backend";
 import { byId, el } from "../dom";
-import { bindTree, editName, Entry, Looks, noteButton, tree, TreeActions } from "./tree";
+import { bindTree, editName, Entry, folderLabel, Looks, noteButton, tree, TreeActions } from "./tree";
 
 export interface ExplorerHost extends Omit<TreeActions, "startRename"> {
   entries(): Entries;
   looks(): Looks;
   active(): string | null;
   search(query: string): Promise<string[]>;
+  read(path: string): Promise<string>;
   /** Notes that hold the gallery of their folder. */
   galleries(): Promise<string[]>;
   rename(path: string, name: string, isNote: boolean): void;
@@ -53,8 +55,24 @@ export function createExplorer(host: ExplorerHost) {
     if (!text) return render();
     const hits = await host.search(text);
     if (run !== searchRun) return;
-    const buttons = hits.map((path) => noteButton(path, noteName(path), (p, newTab) => host.open(p, newTab)));
+    // Context for the first ones; reading hundreds of notes would slow typing down.
+    const texts = await Promise.all(hits.slice(0, 40).map((path) => host.read(path).catch(() => "")));
+    if (run !== searchRun) return;
+    const buttons = hits.map((path, i) => {
+      const button = noteButton(path, noteName(path), (p, newTab) => host.open(p, newTab));
+      button.classList.add("hit");
+      const folder = path.split("/").slice(0, -1).map(folderLabel).join(" / ");
+      const found = snippet(texts[i] ?? "", text);
+      if (found) {
+        const line = el("span", "", found[0]);
+        line.append(el("mark", "", found[1]), found[2]);
+        button.append(line);
+      }
+      if (folder) button.append(el("small", "", folder));
+      return button;
+    });
     list.replaceChildren(...(buttons.length ? buttons : [el("div", "hint", "Sin resultados")]));
+    list.scrollTop = 0;
     markActive();
   }
 

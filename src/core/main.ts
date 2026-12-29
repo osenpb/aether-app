@@ -217,6 +217,7 @@ const explorer = createExplorer({
   galleries: () => backend.containing("```aether-assets"),
   open: (path, newTab) => void workspace.open(path, newTab),
   newNote,
+  read: (path) => backend.read(path),
   newFolder: (folder) => void newFolder(folder),
   rename: (path, name, isNote) => void files.rename(path, name, isNote),
   remove: (path, isNote) => void files.remove(path, isNote),
