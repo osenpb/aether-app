@@ -54,3 +54,6 @@ body[data-view="files"] #list > button { padding-left: 40px; }
 #list summary::after { opacity: 0; transition: opacity .15s, transform .12s; }
 #list:hover summary::after, #list summary:focus-visible::after { opacity: 1; }
 details > .children { border-left-color: color-mix(in srgb, var(--border) 55%, transparent); }
+
+/* A folder of assets carries a picture mark. */
+details.gallery > summary span::before { content: ""; display: inline-block; width: 11px; height: 9px; margin-right: 7px; border: 1.5px solid var(--link); border-radius: 2px; background: linear-gradient(135deg, transparent 55%, var(--link) 56%); }

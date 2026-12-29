@@ -6,7 +6,10 @@ use std::{
     sync::{Mutex, PoisonError},
 };
 
-use tauri::{AppHandle, Manager, State, ipc::Response};
+use tauri::{
+    AppHandle, Manager, State,
+    ipc::{InvokeBody, Request, Response},
+};
 
 use crate::vault::{Entries, Error, Result, Vault};
 
@@ -122,6 +125,28 @@ pub fn delete_entry(current: State<Current>, path: String) -> Result<()> {
 #[tauri::command(async)]
 pub fn read_asset(current: State<Current>, path: String) -> Result<Response> {
     current.vault()?.read_bytes(&path).map(Response::new)
+}
+
+/// The file travels as the raw body; its path, which may not be ASCII, as hex in a header.
+#[tauri::command]
+pub fn add_asset(current: State<Current>, request: Request) -> Result<()> {
+    let path = request
+        .headers()
+        .get("path")
+        .and_then(|value| from_hex(value.to_str().ok()?))
+        .ok_or_else(|| Error::InvalidPath(String::new()))?;
+    let InvokeBody::Raw(bytes) = request.body() else {
+        return Err(Error::InvalidPath(path));
+    };
+    current.vault()?.add_asset(&path, bytes)
+}
+
+fn from_hex(hex: &str) -> Option<String> {
+    let bytes = (0..hex.len())
+        .step_by(2)
+        .map(|at| u8::from_str_radix(hex.get(at..at + 2)?, 16).ok())
+        .collect::<Option<Vec<_>>>()?;
+    String::from_utf8(bytes).ok()
 }
 
 #[tauri::command]

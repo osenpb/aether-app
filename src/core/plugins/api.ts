@@ -25,6 +25,14 @@ export interface AppAccess {
   create(path: string, text: string): Promise<void>;
   createFolder(path: string): Promise<void>;
   open(path: string): void;
+  /** Relative paths of everything that is not a note. */
+  assets(): string[];
+  /** Fails with "exists" rather than replacing a file. */
+  addFile(path: string, bytes: ArrayBuffer): Promise<void>;
+  /** Asks first, then sends the file to the recycle bin. */
+  removeFile(path: string): Promise<void>;
+  /** A URL to show an image of the vault. */
+  image(path: string): Promise<string> | null;
   /** Opens a web address in the browser. */
   openUrl(url: string): void;
   menu(x: number, y: number, items: (MenuItem | null)[]): void;

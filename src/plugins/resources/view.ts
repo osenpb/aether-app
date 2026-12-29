@@ -1,11 +1,11 @@
 // A box to add a link and one card per link. Every change rewrites the block.
 import type { BlockContext } from "../../core/plugins/api";
-import { hostOf, parseResources, Resource, webUrl, writeResources } from "../../lib/resources";
+import { hostOf, Line, parseResources, Resource, webUrl, writeResources } from "../../lib/resources";
 
 /** The note whose box should get the cursor back once the block is drawn again. */
 let refocus = "";
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = "") {
+export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = "") {
   const node = document.createElement(tag);
   node.className = className;
   node.textContent = text;
@@ -19,8 +19,12 @@ function field(placeholder: string) {
   return input;
 }
 
-export function renderResources({ source, note, update, app }: BlockContext): HTMLElement {
-  const lines = parseResources(source);
+export function renderResources(context: BlockContext): HTMLElement {
+  return linkList(context, parseResources(context.source), () => true);
+}
+
+/** `shown` tells which lines that are not links are written out as text. */
+export function linkList({ note, update, app }: BlockContext, lines: Line[], shown: (line: string) => boolean): HTMLElement {
   const url = field("Pega un enlace"), title = field("Título (opcional)"), description = field("Para qué sirve (opcional)");
   const submit = el("button", "add", "Añadir");
   let editing = -1;
@@ -44,7 +48,10 @@ export function renderResources({ source, note, update, app }: BlockContext): HT
 
   const cards = el("div", "res-cards");
   lines.forEach((line, index) => {
-    if (typeof line === "string") return cards.append(el("p", "res-text", line));
+    if (typeof line === "string") {
+      if (shown(line)) cards.append(el("p", "res-text", line));
+      return;
+    }
     const card = el("div", "res-card");
     const open = el("button", "res-open");
     open.title = line.url;

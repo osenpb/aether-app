@@ -22,6 +22,10 @@ export const backend = {
 
   setZoom: (factor: number) => getCurrentWebview().setZoom(factor),
   openUrl: (url: string) => openUrl(url),
+  addAsset: (path: string, bytes: ArrayBuffer) =>
+    invoke<void>("add_asset", bytes, {
+      headers: { path: Array.from(new TextEncoder().encode(path), (b) => b.toString(16).padStart(2, "0")).join("") },
+    }),
   readSettings: () => invoke<string | null>("read_settings"),
   writeSettings: (text: string) => invoke<void>("write_settings", { text }),
 

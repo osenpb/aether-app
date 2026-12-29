@@ -69,6 +69,19 @@ impl Vault {
         }
     }
 
+    /// Adds an attachment. Notes are not written this way and nothing is ever replaced.
+    pub fn add_asset(&self, rel: &str, bytes: &[u8]) -> Result<()> {
+        if super::is_note(rel) {
+            return Err(Error::InvalidPath(rel.to_owned()));
+        }
+        let path = self.resolve(rel)?;
+        match fs::OpenOptions::new().write(true).create_new(true).open(path) {
+            Ok(mut file) => Ok(std::io::Write::write_all(&mut file, bytes)?),
+            Err(error) if error.kind() == ErrorKind::AlreadyExists => Err(Error::Exists),
+            Err(error) => Err(error.into()),
+        }
+    }
+
     pub fn create_folder(&self, rel: &str) -> Result<()> {
         let path = self.resolve(rel)?;
         if path.exists() {
@@ -107,6 +120,16 @@ impl Vault {
 #[cfg(test)]
 mod tests {
     use super::super::{Error, testing::temp_vault};
+
+    #[test]
+    fn assets_are_added_once_and_never_as_notes() {
+        let vault = temp_vault("assets");
+        vault.add_asset("sub/x.bin", b"uno").unwrap();
+        assert!(matches!(vault.add_asset("sub/x.bin", b"dos"), Err(Error::Exists)));
+        assert_eq!(vault.read_bytes("sub/x.bin").unwrap(), b"uno");
+        assert!(vault.add_asset("sub/n.md", b"x").is_err());
+        assert!(vault.add_asset("../x.bin", b"x").is_err());
+    }
 
     #[test]
     fn lists_only_visible_entries() {

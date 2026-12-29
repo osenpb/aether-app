@@ -1,7 +1,8 @@
 // The plugins Aether ships. Adding one is adding its manifest here.
 import type { PluginManifest } from "../core/plugins/api";
+import { assets } from "./assets/manifest";
 import { codeBlocks } from "./code-blocks/manifest";
 import { database } from "./database/manifest";
 import { resources } from "./resources/manifest";
 
-export const plugins: PluginManifest[] = [codeBlocks, database, resources];
+export const plugins: PluginManifest[] = [codeBlocks, database, resources, assets];

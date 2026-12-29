@@ -41,6 +41,13 @@ const app: AppAccess = {
     await workspace.load();
   },
   open: (path) => void workspace.open(path),
+  assets: () => workspace.entries.assets,
+  async addFile(path, bytes) {
+    await backend.addAsset(path, bytes);
+    await workspace.load();
+  },
+  removeFile: (path) => files.remove(path, false),
+  image: (path) => images.url(path, ""),
   openUrl: (url) => void backend.openUrl(url).catch((error) => toast(String(error), "error")),
   menu,
   error: (message) => toast(message, "error"),
@@ -121,6 +128,7 @@ const explorer = createExplorer({
   entries: () => workspace.entries,
   active: () => workspace.tabs.active,
   search: (query) => backend.search(query),
+  galleries: () => backend.containing("```aether-assets"),
   open: (path, newTab) => void workspace.open(path, newTab),
   newNote,
   newFolder: (folder) => void newFolder(folder),
