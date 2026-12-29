@@ -19,6 +19,14 @@ describe("parseSettings", () => {
   });
 });
 
+describe("pins and folders", () => {
+  it("keeps what is well formed", () => {
+    const { settings } = parseSettings(JSON.stringify({ pinned: ["a.md", 3], folders: { x: { icon: "📚", color: "red" }, y: 2 } }));
+    expect(settings.pinned).toEqual(["a.md"]);
+    expect(settings.folders).toEqual({ x: { icon: "📚" } });
+  });
+});
+
 describe("themes and zoom", () => {
   it("keeps known themes and bounds the zoom", () => {
     const read = (appearance: object) => parseSettings(JSON.stringify({ appearance })).settings.appearance;

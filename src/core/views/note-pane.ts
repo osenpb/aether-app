@@ -1,10 +1,9 @@
 // The middle of the window: the editor or the start screen, plus save state and counters.
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
-import logo from "../../../assets/logo.svg";
 import { noteName } from "../../lib/links";
 import { SaveState } from "../../lib/saver";
-import { byId, el } from "../dom";
+import { byId } from "../dom";
 import { Features, NO_FEATURES, NoteHooks, noteState } from "../editor/editor";
 import type { DrawBlock } from "../editor/live";
 import type { AppAccess, RenderBlock } from "../plugins/api";
@@ -18,6 +17,7 @@ export interface PaneActions {
   openTag(tag: string): void;
   image(target: string, note: string): Promise<string> | null;
   rename(path: string, name: string): void;
+  home(message: string): HTMLElement;
   backlinks(path: string, resized: () => void): HTMLElement;
 }
 
@@ -52,14 +52,7 @@ export class NotePane {
     this.path = "";
     this.view?.destroy();
     this.view = null;
-    const box = el("div", "empty");
-    const image = el("img");
-    image.src = logo;
-    image.width = image.height = 132;
-    image.alt = "";
-    const hint = el("p");
-    hint.append(el("kbd", "", "Ctrl"), " + ", el("kbd", "", "P"), " para abrir una nota");
-    box.append(image, el("h1", "", "Aether"), el("p", "", message), hint);
+    const box = this.actions.home(message);
     byId("editor").replaceChildren(box);
     byId("words").textContent = byId("chars").textContent = "";
     this.saveState("saved");

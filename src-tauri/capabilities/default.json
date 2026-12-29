@@ -1,1 +1,1 @@
-{ "identifier": "default", "windows": ["main"], "permissions": ["core:default", "core:window:allow-destroy", "core:webview:allow-set-webview-zoom", "dialog:allow-open", "opener:default"] }
+{ "identifier": "default", "windows": ["main"], "permissions": ["core:default", "core:window:allow-destroy", "core:webview:allow-set-webview-zoom", "dialog:allow-open", "opener:default", "core:window:allow-minimize", "core:window:allow-toggle-maximize", "core:window:allow-internal-toggle-maximize", "core:window:allow-close", "core:window:allow-start-dragging"] }

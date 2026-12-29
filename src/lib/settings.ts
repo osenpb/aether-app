@@ -18,10 +18,15 @@ export interface Appearance {
 }
 export interface EditorSettings { spellcheck: boolean; showTitle: boolean }
 export interface PluginSettings { enabled?: boolean; options: Record<string, boolean> }
+export interface FolderLook { icon?: string; color?: string }
 export interface Settings {
   appearance: Appearance;
   editor: EditorSettings;
   plugins: Record<string, PluginSettings>;
+  /** Notes kept at the top of the sidebar. */
+  pinned: string[];
+  /** The icon and colour chosen for some folders, by path. */
+  folders: Record<string, FolderLook>;
 }
 
 export const TEXT_FONTS = ["Outfit", "Inter Variable", "IBM Plex Sans", "Source Serif 4 Variable", "Segoe UI", "Georgia", "Verdana"];
@@ -35,6 +40,8 @@ export const defaults = (): Settings => ({
   },
   editor: { spellcheck: false, showTitle: true },
   plugins: {},
+  pinned: [],
+  folders: {},
 });
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -64,6 +71,17 @@ export function parseSettings(text: string | null): { settings: Settings; broken
   if (!isObject(data)) return { settings, broken: true };
   merge(settings.appearance, data.appearance);
   merge(settings.editor, data.editor);
+  if (Array.isArray(data.pinned)) settings.pinned = data.pinned.filter((path): path is string => typeof path === "string");
+  if (isObject(data.folders)) {
+    for (const [path, value] of Object.entries(data.folders)) {
+      if (!isObject(value)) continue;
+      const look: FolderLook = {};
+      // An icon is one emoji or letter; a colour ends up in CSS, so only plain ones.
+      if (typeof value.icon === "string" && value.icon && value.icon.length <= 8) look.icon = value.icon;
+      if (typeof value.color === "string" && /^#[0-9a-f]{6}$/i.test(value.color)) look.color = value.color;
+      if (look.icon || look.color) settings.folders[path] = look;
+    }
+  }
   const look = settings.appearance, base = defaults().appearance;
   // These end up in CSS: only plain colours and known ranges.
   for (const key of ["background", "sidebar", "text", "link", "code"] as const)

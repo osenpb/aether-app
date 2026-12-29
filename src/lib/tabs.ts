@@ -16,6 +16,14 @@ export class Tabs {
     this.show(path, newTab);
   }
 
+  /** No tab on screen: the start page. */
+  leave() {
+    if (!this.active) return;
+    this.past.push(this.active);
+    this.future = [];
+    this.active = null;
+  }
+
   back() { return this.step(this.past, this.future); }
   forward() { return this.step(this.future, this.past); }
 

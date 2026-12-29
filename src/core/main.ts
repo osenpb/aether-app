@@ -1,5 +1,6 @@
 // Start-up: builds the pieces and connects them. No behaviour of its own.
 import { resolveLink } from "../lib/links";
+import { follow, toggle, visit } from "../lib/recent";
 import { invalidName, join, parent } from "../lib/names";
 import { RANGES, type Settings } from "../lib/settings";
 import { plugins } from "../plugins";
@@ -15,6 +16,10 @@ import { bindShortcuts, ctrlWith, Shortcut } from "./shortcuts";
 import { chooseDialog, menu, shortcutsDialog, toast } from "./ui";
 import { createBacklinks } from "./views/backlinks";
 import { createExplorer } from "./views/explorer";
+import { folderLookDialog } from "./views/folder-look";
+import { folderLabel } from "./views/tree";
+import { createHome } from "./views/home";
+import { renderQuickLists } from "./views/quick-lists";
 import { createLayout } from "./views/layout";
 import { NotePane } from "./views/note-pane";
 import { createQuickOpen } from "./views/quick-open";
@@ -56,8 +61,52 @@ const app: AppAccess = {
 };
 let newItems: NewItem[] = [];
 
+/** The recent notes of this vault; they stay out of the vault, being of no use to anyone else. */
+const recentKey = () => `recent:${vault}`;
+const recent = (): string[] => {
+  const stored: string[] = JSON.parse(localStorage.getItem(recentKey()) ?? "[]");
+  return stored.filter((path) => workspace.entries.notes.includes(path));
+};
+function quickLists() {
+  renderQuickLists(
+    settings.current.pinned.filter((path) => workspace.entries.notes.includes(path)),
+    recent(),
+    workspace.tabs.active,
+    (path, newTab) => void workspace.open(path, newTab),
+    togglePin,
+  );
+}
+function togglePin(path: string) {
+  settings.update((s) => (s.pinned = toggle(s.pinned, path)));
+}
+/** Pins and recent notes go on pointing at a note that was renamed or moved. */
+function moved(paths: Map<string, string>) {
+  localStorage.setItem(recentKey(), JSON.stringify(follow(recent(), paths)));
+  // A renamed folder keeps its icon; its new path is read from where a note of it went.
+  for (const folder of Object.keys(settings.current.folders)) {
+    const [from, to] = [...paths].find(([path]) => path.startsWith(`${folder}/`)) ?? [];
+    const next = from && to ? to.slice(0, to.length - (from.length - folder.length)) : folder;
+    if (next !== folder) settings.update((s) => {
+      s.folders[next] = s.folders[folder];
+      delete s.folders[folder];
+    });
+  }
+  if (settings.current.pinned.some((path) => paths.has(path))) settings.update((s) => (s.pinned = follow(s.pinned, paths)));
+}
+
+const home = createHome({
+  recent,
+  read: (path) => backend.read(path),
+  open: (path) => void workspace.open(path),
+  actions: () => [
+    { label: "＋ Nota", run: () => newNote("") },
+    ...newItems.map((item) => ({ label: item.label, run: () => item.run("", app) })),
+  ],
+});
+
 const pane = new NotePane({
   app,
+  home: (message) => home(message),
   backlinks: createBacklinks({
     containing: (needle) => backend.containing(needle),
     read: (path) => backend.read(path),
@@ -81,7 +130,10 @@ const workspace = new Workspace(backend, {
   saveState: (state, detail) => pane.saveState(state, detail),
   tabsChanged() {
     renderTabs(workspace.tabs, (path) => void workspace.open(path), (path) => void workspace.close(path));
+    const open = workspace.tabs.active;
+    if (open) localStorage.setItem(recentKey(), JSON.stringify(visit(recent(), open)));
     explorer.markActive();
+    quickLists();
   },
   entriesChanged() {
     const switched = vault !== workspace.root;
@@ -91,6 +143,7 @@ const workspace = new Workspace(backend, {
     byId("vault-name").textContent = vault.split(/[\\/]/).filter(Boolean).at(-1)!;
     if (switched) explorer.reset();
     else explorer.render();
+    quickLists();
   },
   error: (message) => toast(message, "error"),
 });
@@ -99,12 +152,20 @@ const settings = new SettingsStore(backend, applySettings, (message) => toast(me
 
 /** The editor is rebuilt only when something it is built from changes, not for colours. */
 let builtFrom = "";
+let drawnLooks = "{}";
 let buildRun = 0;
 async function applySettings({ appearance, editor, plugins: chosen }: Settings) {
   applyAppearance(appearance);
   void backend.setZoom(appearance.zoom);
   byId("width").classList.toggle("active", appearance.readableWidth);
   pane.measure();
+  quickLists();
+  // Redrawn only when a folder changed its look: the tree keeps what is open.
+  const looks = JSON.stringify(settings.current.folders);
+  if (looks !== drawnLooks) {
+    drawnLooks = looks;
+    explorer.render();
+  }
   const key = JSON.stringify([editor, chosen]);
   if (key === builtFrom) return;
   builtFrom = key;
@@ -113,9 +174,11 @@ async function applySettings({ appearance, editor, plugins: chosen }: Settings) 
   if (run !== buildRun) return;
   newItems = parts.newItems;
   pane.configure({ ...editor, ...parts });
+  // The start page lists what the plugins can create.
+  if (!workspace.tabs.active && workspace.root) pane.empty("Elige una nota");
 }
 
-const files = fileActions(workspace, () => pane.focusTitle());
+const files = fileActions(workspace, () => pane.focusTitle(), (paths) => moved(paths));
 
 /** The folder where "new" creates things: that of the open note. */
 const here = () => parent(workspace.tabs.active ?? "");
@@ -127,6 +190,12 @@ async function newFolder(folder = here()) {
 
 const explorer = createExplorer({
   entries: () => workspace.entries,
+  looks: () => settings.current.folders,
+  customize: (folder) => folderLookDialog(folderLabel(folder.slice(folder.lastIndexOf("/") + 1)), settings.current.folders[folder] ?? {}, (look) =>
+    settings.update((s) => {
+      if (look.icon || look.color) s.folders[folder] = look;
+      else delete s.folders[folder];
+    })),
   active: () => workspace.tabs.active,
   search: (query) => backend.search(query),
   galleries: () => backend.containing("```aether-assets"),
@@ -136,6 +205,8 @@ const explorer = createExplorer({
   rename: (path, name, isNote) => void files.rename(path, name, isNote),
   remove: (path, isNote) => void files.remove(path, isNote),
   move: (from, to) => void files.relocate(from, to),
+  isPinned: (path) => settings.current.pinned.includes(path),
+  togglePin,
   extraItems: (folder) => newItems.map((item) => ({ label: item.label, run: () => item.run(folder, app) })),
 });
 
@@ -195,6 +266,7 @@ const shortcuts: Shortcut[] = [
       pane.focusTitle();
     },
   },
+  { label: "Inicio", keys: "Alt+Home", run: () => void workspace.home() },
   { label: "Atrás", keys: "Alt+←", run: () => void workspace.back() },
   { label: "Adelante", keys: "Alt+→", run: () => void workspace.forward() },
   { label: "Buscar en las notas", keys: "Ctrl+Shift+F", run: search },
@@ -215,6 +287,10 @@ byId("overwrite").onclick = () => void workspace.overwrite();
 byId("quick").onclick = quickOpen;
 byId("new-note").onclick = () => newNote();
 byId("new-folder").onclick = () => void newFolder();
+byId("home").onclick = () => void workspace.home();
+byId("win-min").onclick = () => void backend.minimize();
+byId("win-max").onclick = () => void backend.maximize();
+byId("win-close").onclick = () => void backend.closeWindow();
 byId("back").onclick = () => void workspace.back();
 byId("forward").onclick = () => void workspace.forward();
 byId("collapse").onclick = () => explorer.collapse();

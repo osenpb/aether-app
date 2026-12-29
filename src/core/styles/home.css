@@ -1,0 +1,28 @@
+.home { height: 100%; overflow: auto; user-select: none; container-type: inline-size; }
+.home-inner { max-width: 880px; margin: 0 auto; padding: 44px min(40px, 4vw) 60px; }
+.home header { display: flex; align-items: center; gap: 16px; }
+.home header img { width: 52px; height: 52px; }
+.home h1 { margin: 0; font: 600 28px var(--font); color: var(--text); }
+.home header p { margin: 2px 0 0; color: var(--muted); }
+.home header p::first-letter { text-transform: uppercase; }
+.home-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0; }
+.home-actions button { padding: 8px 14px; background: var(--hover); border: 1px solid var(--border); border-radius: 10px; }
+.home-actions button:hover { border-color: var(--muted); }
+.home-resume, .home-card { flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; border: 1px solid var(--border); border-radius: 14px; min-width: 0; overflow-wrap: anywhere; }
+.home-resume { width: 100%; padding: 20px 22px; border-color: color-mix(in srgb, var(--link) 35%, transparent); background: linear-gradient(120deg, var(--selected), transparent 75%); }
+.home-resume strong { font-size: 20px; font-weight: 600; color: var(--strong); }
+.home em { font-style: normal; color: var(--muted); }
+.home-columns { display: grid; grid-template-columns: 1fr; gap: 24px; margin-top: 8px; }
+@container (min-width: 720px) { .home-columns:has(section + section) { grid-template-columns: 1.6fr 1fr; } }
+.home h4 { margin: 16px 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.home-card { padding: 12px 14px; background: var(--hover); }
+.home-card:hover, .home-resume:hover { border-color: var(--link); }
+.home-card strong { font-weight: 600; color: var(--text); }
+.home button span { color: var(--reading); line-height: 1.45; }
+.home button span:empty { display: none; }
+.home small { color: var(--faint); }
+.home-task { width: 100%; gap: 10px; align-items: flex-start; padding: 8px 2px; border-bottom: 1px solid var(--border); border-radius: 0; text-align: left; }
+.home-task i { width: 14px; height: 14px; flex: none; margin-top: 2px; border: 1.5px solid var(--muted); border-radius: 4px; }
+.home-task:hover i { border-color: var(--link); }
+.home-message { color: var(--muted); }

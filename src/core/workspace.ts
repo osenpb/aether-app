@@ -54,6 +54,7 @@ export class Workspace {
   }
 
   open(path: string, newTab = false) { return this.navigate(() => this.tabs.visit(path, newTab)); }
+  home() { return this.navigate(() => this.tabs.leave()); }
   back() { return this.navigate(() => this.tabs.back()); }
   forward() { return this.navigate(() => this.tabs.forward()); }
   close(path: string) {

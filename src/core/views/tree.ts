@@ -17,12 +17,14 @@ export function noteButton(path: string, label: string, open: (path: string, new
   return button;
 }
 
-const TONES = ["#8aadf4", "#a6d189", "#e5c890", "#ee99a0", "#81c8e4", "#c6a0f6", "#f5a97f", "#8f86f0", "#8bd5ca"];
+export const TONES = ["#8aadf4", "#a6d189", "#e5c890", "#ee99a0", "#81c8e4", "#c6a0f6", "#f5a97f", "#8f86f0", "#8bd5ca"];
 
 /** "01 - Backend" is shown as "Backend": the number is only there to order it. */
 export const folderLabel = (name: string) => name.replace(/^\d{1,3}\s*[-.]\s+/, "") || name;
 
-function folderSummary(name: string, tone?: string) {
+export type Looks = Record<string, { icon?: string; color?: string }>;
+
+function folderSummary(name: string, tone?: string, icon?: string) {
   const summary = document.createElement("summary");
   summary.draggable = true;
   summary.title = name;
@@ -31,7 +33,7 @@ function folderSummary(name: string, tone?: string) {
   if (tone) {
     const chip = document.createElement("i");
     chip.className = "chip";
-    chip.textContent = folderLabel(name)[0].toUpperCase();
+    chip.textContent = icon ?? folderLabel(name)[0].toUpperCase();
     chip.style.setProperty("--tone", tone);
     summary.append(chip);
   }
@@ -45,6 +47,7 @@ export function tree(
   folders: string[],
   open: (path: string, newTab: boolean) => void,
   opened = new Set<string>(),
+  looks: Looks = {},
 ): DocumentFragment {
   const build = (folder: Folder, prefix: string, into: Node & ParentNode) => {
     for (const [index, [name, child]] of [...folder.folders].sort((a, b) => byName(a[0], b[0])).entries()) {
@@ -52,7 +55,10 @@ export function tree(
       const details = document.createElement("details");
       details.dataset.folder = key;
       details.open = opened.has(key);
-      const summary = folderSummary(name, prefix ? undefined : TONES[index % TONES.length]);
+      // Top folders always carry a mark; deeper ones only when the user gave them one.
+      const look = looks[key];
+      const tone = look?.color ?? (!prefix || look ? TONES[index % TONES.length] : undefined);
+      const summary = folderSummary(name, tone, look?.icon);
       const children = document.createElement("div");
       children.className = "children";
       details.append(summary, children);
@@ -110,6 +116,9 @@ export interface TreeActions {
   newNote(folder: string): void;
   newFolder(folder: string): void;
   startRename(entry: Entry): void;
+  isPinned(path: string): boolean;
+  togglePin(path: string): void;
+  customize(folder: string): void;
   remove(path: string, isNote: boolean): void;
   move(from: string, to: string): void;
   /** Entries added by plugins to the create section. */
@@ -130,7 +139,9 @@ export function bindTree(list: HTMLElement, actions: TreeActions) {
     if (!entry) return menu(event.clientX, event.clientY, create);
     menu(event.clientX, event.clientY, [
       ...(entry.isNote ? [{ label: "Abrir en pestaña nueva", hint: "Ctrl+clic", run: () => actions.open(entry.path, true) }] : []),
+      ...(entry.isNote ? [{ label: actions.isPinned(entry.path) ? "Quitar de fijadas" : "Fijar arriba", run: () => actions.togglePin(entry.path) }] : []),
       ...create,
+      ...(entry.isNote ? [] : [{ label: "Icono y color…", run: () => actions.customize(entry.path) }]),
       null,
       { label: "Renombrar", hint: "F2", run: () => actions.startRename(entry) },
       { label: "Eliminar", hint: "Supr", danger: true, run: () => actions.remove(entry.path, entry.isNote) },

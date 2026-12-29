@@ -2,10 +2,11 @@
 import { noteName } from "../../lib/links";
 import type { Entries } from "../backend";
 import { byId, el } from "../dom";
-import { bindTree, editName, Entry, noteButton, tree, TreeActions } from "./tree";
+import { bindTree, editName, Entry, Looks, noteButton, tree, TreeActions } from "./tree";
 
 export interface ExplorerHost extends Omit<TreeActions, "startRename"> {
   entries(): Entries;
+  looks(): Looks;
   active(): string | null;
   search(query: string): Promise<string[]>;
   /** Notes that hold the gallery of their folder. */
@@ -34,7 +35,7 @@ export function createExplorer(host: ExplorerHost) {
     if (query.value.trim()) return;
     const opened = new Set([...list.querySelectorAll<HTMLDetailsElement>("details[open]")].map((d) => d.dataset.folder!));
     const { notes, folders } = host.entries();
-    list.replaceChildren(tree(notes, folders, (path, newTab) => host.open(path, newTab), opened));
+    list.replaceChildren(tree(notes, folders, (path, newTab) => host.open(path, newTab), opened, host.looks()));
     markActive();
     void markGalleries();
   }

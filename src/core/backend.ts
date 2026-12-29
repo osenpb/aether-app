@@ -26,6 +26,9 @@ export const backend = {
     invoke<void>("add_asset", bytes, {
       headers: { path: Array.from(new TextEncoder().encode(path), (b) => b.toString(16).padStart(2, "0")).join("") },
     }),
+  minimize: () => getCurrentWindow().minimize(),
+  maximize: () => getCurrentWindow().toggleMaximize(),
+  closeWindow: () => getCurrentWindow().close(),
   readSettings: () => invoke<string | null>("read_settings"),
   writeSettings: (text: string) => invoke<void>("write_settings", { text }),
 
