@@ -3,9 +3,10 @@ import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { isDrawing } from "../../lib/excalidraw";
 import { noteName } from "../../lib/links";
+import { headings } from "../../lib/outline";
 import { drawingViewer } from "../drawing/viewer";
 import { SaveState } from "../../lib/saver";
-import { byId } from "../dom";
+import { byId, el } from "../dom";
 import { Features, NO_FEATURES, NoteHooks, noteState } from "../editor/editor";
 import type { DrawBlock } from "../editor/live";
 import type { AppAccess, RenderBlock } from "../plugins/api";
@@ -56,6 +57,7 @@ export class NotePane {
   private showDrawing(text: string) {
     this.view?.destroy();
     this.view = null;
+    byId("outline").replaceChildren();
     byId("editor").replaceChildren(drawingViewer(() => this.actions.drawing(text, this.path)));
     byId("words").textContent = byId("chars").textContent = "";
     this.saveState("saved");
@@ -65,6 +67,7 @@ export class NotePane {
     this.path = "";
     this.view?.destroy();
     this.view = null;
+    byId("outline").replaceChildren();
     const box = this.actions.home(message);
     byId("editor").replaceChildren(box);
     byId("words").textContent = byId("chars").textContent = "";
@@ -108,8 +111,25 @@ export class NotePane {
     this.view?.requestMeasure();
   }
 
+  /** The headings of the note; a click brings one to the top. */
+  private outline(text: string) {
+    const found = headings(text);
+    const items = found.map((heading) => {
+      const button = el("button", "", heading.text);
+      button.style.paddingLeft = `${8 + (heading.level - Math.min(...found.map((h) => h.level))) * 12}px`;
+      button.onclick = () => {
+        if (!this.view) return;
+        const from = this.view.state.doc.line(heading.line).from;
+        this.view.dispatch({ effects: EditorView.scrollIntoView(from, { y: "start", yMargin: 12 }) });
+      };
+      return button;
+    });
+    byId("outline").replaceChildren(...(found.length > 1 ? [el("h4", "", "En esta nota"), ...items] : []));
+  }
+
   private count(state: EditorState) {
     const text = state.doc.toString();
+    this.outline(text);
     byId("words").textContent = `${text.match(/[\p{L}\p{N}]+/gu)?.length ?? 0} palabras`;
     byId("chars").textContent = `${text.length} caracteres`;
   }

@@ -40,6 +40,7 @@
       <button class="icon" id="back" title="Atrás (Alt+←)"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
       <button class="icon" id="forward" title="Adelante (Alt+→)"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <div id="path"></div>
+      <button class="icon" id="toc" title="Esquema de la nota"><svg viewBox="0 0 24 24"><path d="M4 6h16M8 12h12M8 18h12"/></svg></button>
       <button class="icon" id="width" title="Ancho de lectura"><svg viewBox="0 0 24 24"><path d="M4 5v14M20 5v14M8 12h8M10 9l-3 3 3 3M14 9l3 3-3 3"/></svg></button>
     </div>
     <div id="conflict" hidden>
@@ -47,7 +48,10 @@
       <button id="reload">Recargar del disco</button>
       <button id="overwrite">Guardar lo mío encima</button>
     </div>
+    <div class="columns">
     <div id="editor"></div>
+    <nav id="outline"></nav>
+    </div>
     <footer><span id="status"></span><span id="words"></span><span id="chars"></span><span id="dot"></span></footer>
     </div>
   </main>
