@@ -2,10 +2,11 @@
 import type { PluginManifest } from "../core/plugins/api";
 import { assets } from "./assets/manifest";
 import { codeBlocks } from "./code-blocks/manifest";
+import { decisions } from "./decisions/manifest";
 import { d2 } from "./d2/manifest";
 import { database } from "./database/manifest";
 import { mermaid } from "./mermaid/manifest";
 import { resources } from "./resources/manifest";
 import { templates } from "./templates/manifest";
 
-export const plugins: PluginManifest[] = [codeBlocks, database, resources, assets, templates, mermaid, d2];
+export const plugins: PluginManifest[] = [codeBlocks, database, resources, assets, templates, mermaid, d2, decisions];
