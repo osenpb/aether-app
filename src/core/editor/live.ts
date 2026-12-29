@@ -125,7 +125,6 @@ export function liveDecorations(state: EditorState, focused: boolean): Decoratio
           const start = doc.lineAt(from).from + callout[0].indexOf("[");
           const end = doc.lineAt(from).from + callout[0].length;
           out.push(Decoration.replace({ widget: new CalloutLabel(kind!) }).range(start, end));
-          replaced.push([start, end - 1]);
         }
         return;
       }

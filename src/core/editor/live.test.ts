@@ -38,6 +38,9 @@ describe("live preview", () => {
     expect(visible(doc)).toBe("x\n\n<table>\n");
     expect(visible(doc, 5)).toContain("| a |");
   });
+  it("hides the quote marks of every line of a callout", () => {
+    expect(visible("> [!note] a\n> b")).not.toContain("> b");
+  });
   it("splits cells with escaped pipes", () => {
     expect(cells("| a \\| b | c |")).toEqual(["a | b", "c"]);
   });
