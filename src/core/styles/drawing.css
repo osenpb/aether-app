@@ -1,0 +1,9 @@
+.drawing { position: relative; height: 100%; overflow: hidden; cursor: grab; touch-action: none; user-select: none; }
+.drawing:active { cursor: grabbing; }
+.drawing-sheet { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.drawing-sheet svg { display: block; }
+.drawing-note { position: absolute; left: 14px; bottom: 6px; margin: 0; font-size: 12px; color: var(--faint); pointer-events: none; }
+.drawing .drawing-fit { position: absolute; right: 12px; top: 10px; padding: 5px 12px; background: var(--hover); border: 1px solid var(--border); }
+.cm-plugin-block { position: relative; }
+.cm-plugin-block > .cm-source { position: absolute; right: 8px; top: 6px; padding: 2px 8px; font: 12px var(--ui-font); background: var(--hover); border: 1px solid var(--border); opacity: 0; }
+.cm-plugin-block:hover > .cm-source { opacity: 1; }

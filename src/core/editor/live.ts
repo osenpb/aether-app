@@ -40,6 +40,19 @@ class PluginBlock extends WidgetType {
       }
     };
     wrap.append(this.draw(this.source, update));
+    if (this.language === "mermaid") {
+      const button = document.createElement("button");
+      button.className = "cm-source";
+      button.textContent = "Editar";
+      button.onclick = () => {
+        const first = view.state.doc.lineAt(view.posAtDOM(wrap));
+        view.dispatch({ selection: { anchor: Math.min(first.to + 1, view.state.doc.length) } });
+        view.focus();
+      };
+      wrap.append(button);
+    }
+    // A diagram arrives later than the block: the editor has to measure it again.
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => view.requestMeasure()).observe(wrap);
     return wrap;
   }
   ignoreEvent() { return true; }

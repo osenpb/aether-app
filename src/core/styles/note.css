@@ -30,7 +30,7 @@
 .cm-editor .cm-line.cm-codeblock-first { border-top: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; }
 .cm-editor .cm-line.cm-codeblock-last { border-bottom: 1px solid var(--border); border-radius: 0 0 var(--radius) var(--radius); }
 .cm-hr { display: inline-block; width: 100%; vertical-align: middle; border-top: 1px solid var(--border); }
-.cm-table { border-collapse: collapse; margin: 6px 0; cursor: text; line-height: 1.45; }
+.cm-table { overflow-wrap: normal; word-break: normal; border-collapse: collapse; margin: 6px 0; cursor: text; line-height: 1.45; }
 .cm-table th, .cm-table td { border: 1px solid var(--border); padding: 6px 12px; text-align: left; vertical-align: top; min-width: 90px; }
 .cm-table th { font-weight: 600; color: var(--text); }
 .cm-table tr:nth-child(odd) td { background: var(--hover); }

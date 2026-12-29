@@ -104,8 +104,24 @@ const home = createHome({
   ],
 });
 
+async function drawing(text: string, note: string) {
+  const { drawingSvg } = await import("./drawing/render");
+  return drawingSvg(text, (name) => images.url(name, note));
+}
+/** `![[x.excalidraw]]` shows the drawing as a picture. */
+function embeddedDrawing(target: string, note: string): Promise<string> | null {
+  if (!/\.excalidraw(\.md)?$/i.test(target)) return null;
+  const path = resolveLink(target.replace(/\.md$/i, "") + ".md", workspace.entries.notes, note);
+  if (!path) return null;
+  return backend.read(path).then(async (text) => {
+    const svg = await drawing(text, path);
+    return URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" }));
+  });
+}
+
 const pane = new NotePane({
   app,
+  drawing,
   home: (message) => home(message),
   backlinks: createBacklinks({
     containing: (needle) => backend.containing(needle),
@@ -119,7 +135,7 @@ const pane = new NotePane({
     layout.showView("search");
     explorer.searchFor(tag);
   },
-  image: (target, note) => images.url(target, note),
+  image: (target, note) => embeddedDrawing(target, note) ?? images.url(target, note),
   rename: (path, name) => void files.rename(path, name, true),
 });
 

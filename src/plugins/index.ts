@@ -3,7 +3,8 @@ import type { PluginManifest } from "../core/plugins/api";
 import { assets } from "./assets/manifest";
 import { codeBlocks } from "./code-blocks/manifest";
 import { database } from "./database/manifest";
+import { mermaid } from "./mermaid/manifest";
 import { resources } from "./resources/manifest";
 import { templates } from "./templates/manifest";
 
-export const plugins: PluginManifest[] = [codeBlocks, database, resources, assets, templates];
+export const plugins: PluginManifest[] = [codeBlocks, database, resources, assets, templates, mermaid];

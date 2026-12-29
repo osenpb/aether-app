@@ -1,7 +1,9 @@
 // The middle of the window: the editor or the start screen, plus save state and counters.
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
+import { isDrawing } from "../../lib/excalidraw";
 import { noteName } from "../../lib/links";
+import { drawingViewer } from "../drawing/viewer";
 import { SaveState } from "../../lib/saver";
 import { byId } from "../dom";
 import { Features, NO_FEATURES, NoteHooks, noteState } from "../editor/editor";
@@ -18,6 +20,7 @@ export interface PaneActions {
   image(target: string, note: string): Promise<string> | null;
   rename(path: string, name: string): void;
   home(message: string): HTMLElement;
+  drawing(text: string, note: string): Promise<SVGSVGElement>;
   backlinks(path: string, resized: () => void): HTMLElement;
 }
 
@@ -36,6 +39,7 @@ export class NotePane {
 
   show(path: string, text: string) {
     this.path = path;
+    if (isDrawing(text)) return this.showDrawing(text);
     const kept = this.states.get(path);
     const state = kept && kept.doc.toString() === text.replace(/\r\n/g, "\n") ? kept : this.stateFor(path, text);
     this.states.set(path, state);
@@ -46,6 +50,15 @@ export class NotePane {
     // The saver reported "saved" before this pane knew which note it was.
     this.saveState("saved");
     this.count(state);
+  }
+
+  /** A drawing is shown, never edited: nothing here writes to its note. */
+  private showDrawing(text: string) {
+    this.view?.destroy();
+    this.view = null;
+    byId("editor").replaceChildren(drawingViewer(() => this.actions.drawing(text, this.path)));
+    byId("words").textContent = byId("chars").textContent = "";
+    this.saveState("saved");
   }
 
   empty(message: string) {
