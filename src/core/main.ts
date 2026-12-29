@@ -231,6 +231,10 @@ const explorer = createExplorer({
 });
 
 const layout = createLayout(() => pane.measure());
+function formatNote() {
+  toast(pane.format() ? "Nota ordenada · Ctrl+Z para deshacer" : "La nota ya está ordenada");
+}
+
 async function today() {
   const { folder, path } = diaryPath(workspace.entries.folders, new Date());
   try {
@@ -251,6 +255,7 @@ const quickOpen = createQuickOpen(
     { label: "Bitácora de hoy", hint: "Ctrl+Shift+D", run: () => void today() },
     { label: "Nueva nota", hint: "Ctrl+N", run: () => newNote() },
     { label: "Nueva carpeta", run: () => void newFolder() },
+    { label: "Formatear la nota", hint: "Shift+Alt+F", run: () => formatNote() },
     ...newItems.map((item) => ({ label: item.label, run: () => item.run(here(), app) })),
     { label: "Inicio", hint: "Alt+Inicio", run: () => void workspace.home() },
     { label: "Buscar en las notas", hint: "Ctrl+Shift+F", run: search },
@@ -319,6 +324,7 @@ const shortcuts: Shortcut[] = [
     },
   },
   { label: "Bitácora de hoy", keys: "Ctrl+Shift+D", run: () => void today() },
+  { label: "Formatear la nota", keys: "Shift+Alt+F", run: () => formatNote() },
   { label: "Inicio", keys: "Alt+Home", run: () => void workspace.home() },
   { label: "Atrás", keys: "Alt+←", run: () => void workspace.back() },
   { label: "Adelante", keys: "Alt+→", run: () => void workspace.forward() },

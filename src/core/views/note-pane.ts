@@ -3,6 +3,7 @@ import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { isDrawing } from "../../lib/excalidraw";
 import { noteName } from "../../lib/links";
+import { format, samePlace } from "../../lib/format";
 import { headings } from "../../lib/outline";
 import { headingLine } from "../../lib/toc";
 import { drawingViewer } from "../drawing/viewer";
@@ -110,6 +111,23 @@ export class NotePane {
 
   measure() {
     this.view?.requestMeasure();
+  }
+
+  /** Tidies the note as one change, so Ctrl+Z takes it back. False if there was nothing to do. */
+  format(): boolean {
+    if (!this.view) return false;
+    const before = this.view.state.doc.toString();
+    const after = format(before);
+    if (after === before) return false;
+    let from = 0, end = 0;
+    while (from < before.length && before[from] === after[from]) from++;
+    while (end < Math.min(before.length, after.length) - from && before[before.length - 1 - end] === after[after.length - 1 - end]) end++;
+    this.view.dispatch({
+      changes: { from, to: before.length - end, insert: after.slice(from, after.length - end) },
+      selection: { anchor: samePlace(before, this.view.state.selection.main.head, after) },
+      userEvent: "input.format",
+    });
+    return true;
   }
 
   private scrollTo(line: number) {
