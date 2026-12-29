@@ -18,3 +18,11 @@ describe("parseSettings", () => {
     expect(settings.plugins).toEqual({ "code-blocks": { enabled: false, options: { numbers: true } } });
   });
 });
+
+describe("themes and zoom", () => {
+  it("keeps known themes and bounds the zoom", () => {
+    const read = (appearance: object) => parseSettings(JSON.stringify({ appearance })).settings.appearance;
+    expect(read({ theme: "tinta", zoom: 1.3 })).toMatchObject({ theme: "tinta", zoom: 1.3 });
+    expect(read({ theme: "otro", zoom: 9 })).toMatchObject({ theme: "noto", zoom: 2 });
+  });
+});

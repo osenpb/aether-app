@@ -1,5 +1,6 @@
 // The settings window: sections on the left, their controls on the right.
 import { Appearance, defaults, MONO_FONTS, RANGES, Settings, TEXT_FONTS } from "../../lib/settings";
+import { Theme, themeOf, themes } from "../../lib/themes";
 import { byId, el } from "../dom";
 import type { PluginManifest } from "../plugins/api";
 import { isEnabled, optionsOf } from "../plugins/host";
@@ -33,7 +34,7 @@ function color(value: string, change: (value: string) => void) {
 
 function select(value: string, options: string[], change: (value: string) => void) {
   const input = el("select");
-  input.append(...options.map((option) => new Option(option, option, false, option === value)));
+  input.append(...options.map((option) => new Option(option.replace(" Variable", ""), option, false, option === value)));
   input.onchange = () => change(input.value);
   return input;
 }
@@ -66,14 +67,42 @@ export function createSettingsWindow(host: SettingsHost) {
   const look = <K extends keyof Appearance>(key: K) => (value: Appearance[K]) =>
     change((s) => (s.appearance[key] = value));
 
+  function themeCard(theme: Theme, active: boolean) {
+    const card = el("button", active ? "active" : "");
+    card.dataset.theme = theme.id;
+    const { values } = theme;
+    const preview = el("div", "preview");
+    const bar = el("i");
+    bar.style.background = values.sidebar;
+    const page = el("span", "", "Aa");
+    Object.assign(page.style, { flex: "1", background: values.background, color: values.text, fontFamily: `"${values.textFont}"` });
+    const link = el("b", "", "enlace");
+    link.style.color = values.link;
+    page.append(link);
+    preview.append(bar, page);
+    card.append(preview, el("strong", "", theme.name), el("small", "", theme.description));
+    card.onclick = () => {
+      change((s) => Object.assign(s.appearance, values, { theme: theme.id }));
+      render();
+    };
+    return card;
+  }
+
   function appearance(): HTMLElement[] {
     const a = host.store.current.appearance;
     const reset = el("button", "plain", "Restablecer");
     reset.onclick = () => {
-      change((s) => (s.appearance = defaults().appearance));
+      change((s) => {
+        const { zoom, theme, readableWidth } = s.appearance;
+        s.appearance = { ...defaults().appearance, ...themeOf(theme).values, zoom, theme, readableWidth };
+      });
       render();
     };
+    const cards = el("div", "themes");
+    cards.append(...themes.map((theme) => themeCard(theme, theme.id === a.theme)));
     return [
+      cards,
+      row("Zoom", "También con Ctrl +, Ctrl − y Ctrl 0.", range(a.zoom, RANGES.zoom, look("zoom"))),
       row("Fondo de la nota", "", color(a.background, look("background"))),
       row("Fondo de las barras", "", color(a.sidebar, look("sidebar"))),
       row("Color del texto", "", color(a.text, look("text"))),
@@ -84,7 +113,7 @@ export function createSettingsWindow(host: SettingsHost) {
       row("Tamaño del texto", "", range(a.textSize, RANGES.textSize, look("textSize"))),
       row("Interlineado", "", range(a.lineHeight, RANGES.lineHeight, look("lineHeight"))),
       row("Ancho de lectura", "Limita el ancho de la nota.", toggle(a.readableWidth, look("readableWidth"))),
-      row("Valores de partida", "Vuelve al estilo Noto.", reset),
+      row("Valores de partida", "Vuelve a los colores y fuentes del tema elegido.", reset),
     ];
   }
 

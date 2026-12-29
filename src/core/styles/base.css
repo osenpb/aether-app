@@ -1,5 +1,5 @@
 * { box-sizing: border-box; }
-body { margin: 0; display: flex; height: 100vh; overflow: hidden; background: var(--bg); color: var(--text); font: 14px var(--font); user-select: none; }
+body { margin: 0; display: flex; height: 100vh; overflow: hidden; background: var(--bg); color: var(--text); font: 14px var(--ui-font); user-select: none; }
 button { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; border-radius: var(--radius); }
 input { width: 100%; padding: 7px 10px; background: var(--hover); color: inherit; border: 1px solid var(--border); border-radius: var(--radius); font: inherit; outline: none; }
 input:focus { border-color: var(--muted); }

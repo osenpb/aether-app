@@ -1,5 +1,6 @@
 // The only file that knows the names of the Rust commands.
 import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { open } from "@tauri-apps/plugin-dialog";
 
@@ -18,6 +19,7 @@ export const backend = {
   remove: (path: string) => invoke<void>("delete_entry", { path }),
   readAsset: (path: string) => invoke<ArrayBuffer>("read_asset", { path }),
 
+  setZoom: (factor: number) => getCurrentWebview().setZoom(factor),
   readSettings: () => invoke<string | null>("read_settings"),
   writeSettings: (text: string) => invoke<void>("write_settings", { text }),
 

@@ -1,6 +1,10 @@
 // The user's settings: defaults, and reading a file that may be old or hand-edited.
+import { themes } from "./themes";
 
 export interface Appearance {
+  theme: string;
+  /** Size of the whole interface; 1 is normal. */
+  zoom: number;
   background: string;
   sidebar: string;
   text: string;
@@ -20,13 +24,13 @@ export interface Settings {
   plugins: Record<string, PluginSettings>;
 }
 
-export const TEXT_FONTS = ["Outfit", "Segoe UI", "Georgia", "Verdana"];
-export const MONO_FONTS = ["Consolas", "Cascadia Code", "Courier New"];
-export const RANGES = { textSize: [12, 24, 1], lineHeight: [1.2, 2, 0.05] } as const;
+export const TEXT_FONTS = ["Outfit", "Inter Variable", "IBM Plex Sans", "Source Serif 4 Variable", "Segoe UI", "Georgia", "Verdana"];
+export const MONO_FONTS = ["Consolas", "Cascadia Code", "IBM Plex Mono", "Courier New"];
+export const RANGES = { textSize: [12, 24, 1], lineHeight: [1.2, 2, 0.05], zoom: [0.6, 2, 0.1] } as const;
 
 export const defaults = (): Settings => ({
   appearance: {
-    background: "#141715", sidebar: "#0f1210", text: "#d3d7da", link: "#8ab4f8", code: "#6cc7c9",
+    theme: "noto", zoom: 1, background: "#141715", sidebar: "#0f1210", text: "#d3d7da", link: "#8ab4f8", code: "#6cc7c9",
     textFont: "Outfit", monoFont: "Consolas", textSize: 16, lineHeight: 1.55, readableWidth: false,
   },
   editor: { spellcheck: false, showTitle: true },
@@ -64,7 +68,8 @@ export function parseSettings(text: string | null): { settings: Settings; broken
   // These end up in CSS: only plain colours and known ranges.
   for (const key of ["background", "sidebar", "text", "link", "code"] as const)
     if (!/^#[0-9a-f]{6}$/i.test(look[key])) look[key] = base[key];
-  for (const key of ["textSize", "lineHeight"] as const)
+  if (!themes.some((theme) => theme.id === look.theme)) look.theme = base.theme;
+  for (const key of ["textSize", "lineHeight", "zoom"] as const)
     look[key] = Math.min(RANGES[key][1], Math.max(RANGES[key][0], look[key]));
   if (!TEXT_FONTS.includes(look.textFont)) look.textFont = base.textFont;
   if (!MONO_FONTS.includes(look.monoFont)) look.monoFont = base.monoFont;

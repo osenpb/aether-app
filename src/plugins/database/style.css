@@ -14,7 +14,7 @@
 .db-bar { display: flex; gap: 4px; border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-bottom: 8px; }
 .db-bar button { padding: 3px 10px; color: var(--muted); }
 .db-bar button.active { background: var(--hover); color: var(--text); }
-.db .pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 9px; border-radius: 6px; font-size: 13px; white-space: nowrap; background: color-mix(in srgb, var(--tone) 22%, transparent); color: color-mix(in srgb, var(--tone) 75%, #fff); }
+.db .pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 9px; border-radius: 6px; font-size: 13px; white-space: nowrap; background: color-mix(in srgb, var(--tone) 22%, transparent); color: color-mix(in srgb, var(--tone) var(--tone-strength, 75%), var(--ink)); }
 .db button.pill:hover { background: color-mix(in srgb, var(--tone) 34%, transparent); }
 .db .remove { opacity: 0; padding: 0 1px; }
 .db .pill:hover .remove { opacity: .8; }
@@ -30,7 +30,7 @@
 .db td .name { font-weight: 600; text-align: left; }
 .db td .name:hover { text-decoration: underline; }
 .db td .cell { width: 100%; min-height: 24px; }
-.db input.date { width: 9.5em; padding: 1px 4px; background: transparent; border-color: transparent; font-size: 13px; color-scheme: dark; }
+.db input.date { width: 9.5em; padding: 1px 4px; background: transparent; border-color: transparent; font-size: 13px; }
 .db input.date:hover, .db input.date:focus { border-color: var(--border); }
 .db input.add-tag { width: 3.5em; flex: 1; min-width: 3.5em; padding: 1px 4px; background: transparent; border-color: transparent; font-size: 13px; }
 .db input.add-tag:focus { border-color: var(--border); }
@@ -46,7 +46,7 @@
 .db-bar .tools { margin-left: auto; display: flex; gap: 6px; align-items: center; }
 .db input.search-rows { width: 150px; padding: 2px 8px; font-size: 13px; }
 .db .table-wrap { overflow-x: auto; }
-.db input.value { padding: 1px 4px; background: transparent; border-color: transparent; font-size: 13px; color-scheme: dark; }
+.db input.value { padding: 1px 4px; background: transparent; border-color: transparent; font-size: 13px; }
 .db input.value:hover, .db input.value:focus { border-color: var(--border); }
 .db input.value.text { min-width: 9em; }
 .db input.value.number { width: 5.5em; }
@@ -55,7 +55,10 @@
 .db input.ask { padding: 4px 8px; font-size: 14px; }
 .db .stars { display: flex; white-space: nowrap; }
 .db .stars button { padding: 0 1px; color: var(--raised); }
-.db .stars button.on, .db .rating { color: #f5d77a; }
-.db .flag { color: #9ad7a8; }
+.db .stars button.on, .db .rating { color: var(--warn); }
+.db .flag { color: var(--ok); }
 .db button.add-column { flex: none; padding: 8px 12px; color: var(--muted); white-space: nowrap; }
 .db .board > input.ask { width: 200px; flex: none; }
+
+/* On a light background the pastels need to be much darker to be read. */
+:root[data-theme="papel"] .db { --tone-strength: 40%; }

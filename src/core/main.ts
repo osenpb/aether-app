@@ -1,7 +1,7 @@
 // Start-up: builds the pieces and connects them. No behaviour of its own.
 import { resolveLink } from "../lib/links";
 import { invalidName, join, parent } from "../lib/names";
-import type { Settings } from "../lib/settings";
+import { RANGES, type Settings } from "../lib/settings";
 import { plugins } from "../plugins";
 import { applyAppearance } from "./appearance";
 import { backend } from "./backend";
@@ -11,7 +11,7 @@ import { fileActions } from "./files";
 import type { AppAccess, NewItem } from "./plugins/api";
 import { loadPlugins } from "./plugins/host";
 import { SettingsStore } from "./settings-store";
-import { bindShortcuts, Shortcut } from "./shortcuts";
+import { bindShortcuts, ctrlWith, Shortcut } from "./shortcuts";
 import { chooseDialog, menu, shortcutsDialog, toast } from "./ui";
 import { createBacklinks } from "./views/backlinks";
 import { createExplorer } from "./views/explorer";
@@ -93,6 +93,7 @@ let builtFrom = "";
 let buildRun = 0;
 async function applySettings({ appearance, editor, plugins: chosen }: Settings) {
   applyAppearance(appearance);
+  void backend.setZoom(appearance.zoom);
   byId("width").classList.toggle("active", appearance.readableWidth);
   pane.measure();
   const key = JSON.stringify([editor, chosen]);
@@ -154,7 +155,19 @@ function search() {
 
 const openSettings = createSettingsWindow({ store: settings, plugins, shortcuts: () => shortcutList() });
 
+/** One step in or out; 0 goes back to normal. */
+function zoom(step: -1 | 0 | 1) {
+  const [min, max, size] = RANGES.zoom;
+  settings.update((s) => {
+    const next = step ? s.appearance.zoom + step * size : 1;
+    s.appearance.zoom = Math.round(Math.min(max, Math.max(min, next)) * 10) / 10;
+  });
+}
+
 const shortcuts: Shortcut[] = [
+  { label: "Acercar", keys: "Ctrl +", match: ctrlWith("+", "="), run: () => zoom(1) },
+  { label: "Alejar", keys: "Ctrl −", match: ctrlWith("-", "_"), run: () => zoom(-1) },
+  { label: "Tamaño normal", keys: "Ctrl 0", match: ctrlWith("0"), run: () => zoom(0) },
   { label: "Ajustes", keys: "Ctrl+,", run: () => openSettings() },
   { label: "Abrir nota", keys: "Ctrl+P", run: () => quickOpen() },
   { label: "Nueva nota", keys: "Ctrl+N", run: () => newNote() },
