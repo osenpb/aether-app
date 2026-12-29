@@ -1,4 +1,5 @@
 // The user's settings: defaults, and reading a file that may be old or hand-edited.
+import type { Review } from "./cards";
 import { themes } from "./themes";
 
 export interface Appearance {
@@ -29,6 +30,8 @@ export interface Settings {
   pinned: string[];
   /** The icon and colour chosen for some folders, by path. */
   folders: Record<string, FolderLook>;
+  /** When to see each study card again. */
+  reviews: Record<string, Review>;
 }
 
 export const TEXT_FONTS = ["Outfit", "Inter Variable", "IBM Plex Sans", "Source Serif 4 Variable", "Segoe UI", "Georgia", "Verdana"];
@@ -44,6 +47,7 @@ export const defaults = (): Settings => ({
   plugins: {},
   pinned: [],
   folders: {},
+  reviews: {},
 });
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -82,6 +86,13 @@ export function parseSettings(text: string | null): { settings: Settings; broken
       if (typeof value.icon === "string" && value.icon && value.icon.length <= 8) look.icon = value.icon;
       if (typeof value.color === "string" && /^#[0-9a-f]{6}$/i.test(value.color)) look.color = value.color;
       if (look.icon || look.color) settings.folders[path] = look;
+    }
+  }
+  if (isObject(data.reviews)) {
+    for (const [id, value] of Object.entries(data.reviews)) {
+      if (!isObject(value)) continue;
+      const { due, interval, ease } = value;
+      if (typeof due === "string" && typeof interval === "number" && typeof ease === "number") settings.reviews[id] = { due, interval, ease };
     }
   }
   const look = settings.appearance, base = defaults().appearance;

@@ -1,0 +1,13 @@
+dialog.study { width: min(640px, 92vw); padding: 14px; }
+.study-head { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); }
+.study-head select { max-width: 260px; padding: 5px 8px; background: var(--hover); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); font: inherit; }
+.study-head span { flex: 1; }
+.study-card { min-height: 220px; max-height: 55vh; overflow: auto; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 18px; padding: 24px 20px; text-align: center; white-space: pre-wrap; font-family: var(--font); }
+.study-question { margin: 0; font-size: 1.35em; font-weight: 600; color: var(--text); }
+.study-answer { margin: 0; padding-top: 18px; border-top: 1px solid var(--border); font-size: 1.1em; color: var(--reading); }
+.study-empty { margin: 0; padding: 60px 20px; text-align: center; color: var(--muted); }
+dialog.study .study-source { display: block; margin: 0 auto 8px; font-size: 12px; color: var(--faint); }
+.study-actions { display: flex; justify-content: center; gap: 8px; }
+.study-actions button { padding: 8px 18px; background: var(--hover); border: 1px solid var(--border); }
+.study-actions .again { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
+.study-actions .good { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }

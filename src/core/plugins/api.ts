@@ -2,6 +2,7 @@
 // CodeMirror and from `lib`, never from the rest of `core`.
 import type { LanguageDescription } from "@codemirror/language";
 import type { Extension } from "@codemirror/state";
+import type { Review } from "../../lib/cards";
 
 export interface PluginOption {
   key: string;
@@ -41,7 +42,15 @@ export interface AppAccess {
   error(message: string): void;
   /** Asks to pick one card; null if the user closes it. */
   choose(title: string, choices: Choice[]): Promise<string | null>;
+  /** Opens the log of a day, making it if needed. */
+  openDay(date: Date): void;
+  /** The study history of each card, kept with the settings. */
+  reviews(): Record<string, Review>;
+  saveReview(id: string, review: Review): void;
 }
+
+/** An action plugins add to the palette, the start page and, with `keys`, the keyboard. */
+export interface PluginCommand { label: string; keys?: string; run(app: AppAccess): void }
 
 export interface BlockContext {
   /** What is written between the fences. */
@@ -69,6 +78,7 @@ export interface PluginParts {
   /** Fenced blocks drawn by the plugin, by the language written after the fence. */
   blocks?: Record<string, RenderBlock>;
   newItems?: NewItem[];
+  commands?: PluginCommand[];
 }
 
 export type ActivatePlugin = (options: Record<string, boolean>) => PluginParts;

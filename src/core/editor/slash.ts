@@ -15,6 +15,8 @@ const BLOCKS: [name: string, detail: string, text: string][] = [
   ["Destacado", "nota", "> [!note] $"],
   ["Aviso", "cuidado", "> [!warning] $"],
   ["Cita", "", "> $"],
+  ["Tarea con fecha", "calendario", "- [ ] $ 📅 {hoy}"],
+  ["Tarjeta", "repaso", "$ :: "],
   ["Código", "bloque", "```$\n\n```"],
   ["Mermaid", "diagrama", "```mermaid\nflowchart LR\n  A$ --> B\n```\n"],
   ["D2", "diagrama", "```d2\na$ -> b\n```\n"],
@@ -34,6 +36,7 @@ export function expand(text: string) {
 function filled(name: string, template: string, doc: string) {
   if (name === "Fecha") return expand(`${new Date().toLocaleDateString("sv")}$`);
   const list = name === "Índice" ? contents(doc) : null;
+  template = template.replace("{hoy}", new Date().toLocaleDateString("sv"));
   if (!list) return expand(template);
   const insert = `## Índice\n\n${list}\n`;
   return { insert, cursor: insert.length };

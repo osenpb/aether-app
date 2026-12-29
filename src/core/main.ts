@@ -11,7 +11,7 @@ import { backend } from "./backend";
 import { byId } from "./dom";
 import { ImageCache } from "./editor/assets";
 import { fileActions } from "./files";
-import type { AppAccess, NewItem } from "./plugins/api";
+import type { AppAccess, NewItem, PluginCommand } from "./plugins/api";
 import { loadPlugins } from "./plugins/host";
 import { SettingsStore } from "./settings-store";
 import { bindShortcuts, ctrlWith, Shortcut } from "./shortcuts";
@@ -60,8 +60,12 @@ const app: AppAccess = {
   menu,
   error: (message) => toast(message, "error"),
   choose: chooseDialog,
+  openDay: (date) => void openDay(date),
+  reviews: () => settings.current.reviews,
+  saveReview: (id, review) => settings.update((s) => (s.reviews[id] = review)),
 };
 let newItems: NewItem[] = [];
+let commands: PluginCommand[] = [];
 
 /** The recent notes of this vault; they stay out of the vault, being of no use to anyone else. */
 const recentKey = () => `recent:${vault}`;
@@ -103,6 +107,7 @@ const home = createHome({
   actions: () => [
     { label: "＋ Nota", run: () => newNote("") },
     { label: "Bitácora de hoy", run: () => void today() },
+    ...commands.map((command) => ({ label: command.label, run: () => command.run(app) })),
     ...newItems.map((item) => ({ label: item.label, run: () => item.run("", app) })),
   ],
 });
@@ -192,6 +197,10 @@ async function applySettings({ appearance, editor, plugins: chosen }: Settings) 
   const parts = await loadPlugins(plugins, settings.current, (message) => toast(message, "error"));
   if (run !== buildRun) return;
   newItems = parts.newItems;
+  commands = parts.commands;
+  // The table of shortcuts is read on every key: those of the plugins are swapped in place.
+  shortcuts.splice(fixedShortcuts, Infinity, ...commands.filter((c) => c.keys)
+    .map((c) => ({ label: c.label, keys: c.keys!, run: () => c.run(app) })));
   pane.configure({ ...editor, ...parts });
   // The start page lists what the plugins can create.
   if (!workspace.tabs.active && workspace.root) pane.empty("Elige una nota");
@@ -235,8 +244,10 @@ function formatNote() {
   toast(pane.format() ? "Nota ordenada · Ctrl+Z para deshacer" : "La nota ya está ordenada");
 }
 
-async function today() {
-  const { folder, path } = diaryPath(workspace.entries.folders, new Date());
+const today = () => openDay(new Date());
+
+async function openDay(date: Date) {
+  const { folder, path } = diaryPath(workspace.entries.folders, date);
   try {
     if (!workspace.entries.notes.includes(path)) {
       if (!workspace.entries.folders.includes(folder)) await app.createFolder(folder);
@@ -256,6 +267,7 @@ const quickOpen = createQuickOpen(
     { label: "Nueva nota", hint: "Ctrl+N", run: () => newNote() },
     { label: "Nueva carpeta", run: () => void newFolder() },
     { label: "Formatear la nota", hint: "Shift+Alt+F", run: () => formatNote() },
+    ...commands.map((command) => ({ label: command.label, hint: command.keys, run: () => command.run(app) })),
     ...newItems.map((item) => ({ label: item.label, run: () => item.run(here(), app) })),
     { label: "Inicio", hint: "Alt+Inicio", run: () => void workspace.home() },
     { label: "Buscar en las notas", hint: "Ctrl+Shift+F", run: search },
@@ -331,6 +343,7 @@ const shortcuts: Shortcut[] = [
   { label: "Buscar en las notas", keys: "Ctrl+Shift+F", run: search },
   { label: "Mostrar u ocultar el explorador", keys: "Ctrl+\\", run: () => layout.toggleSidebar() },
 ];
+const fixedShortcuts = shortcuts.length;
 bindShortcuts(shortcuts);
 const shortcutList = (): [string, string][] =>
   [...shortcuts.map((s): [string, string] => [s.label, s.keys]), ["Buscar en la nota", "Ctrl+F"]];

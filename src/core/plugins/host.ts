@@ -10,7 +10,7 @@ export const optionsOf = (plugin: PluginManifest, settings: Settings): Record<st
 
 export type Loaded = Required<Omit<PluginParts, "editor">> & { editor: NonNullable<PluginParts["editor"]>[] };
 
-export const nothingLoaded = (): Loaded => ({ codeLanguages: [], editor: [], blocks: {}, newItems: [] });
+export const nothingLoaded = (): Loaded => ({ codeLanguages: [], editor: [], blocks: {}, newItems: [], commands: [] });
 
 /** A plugin that fails to start is reported and left out; the app goes on. */
 export async function loadPlugins(
@@ -26,6 +26,7 @@ export async function loadPlugins(
       if (parts.editor) out.editor.push(parts.editor);
       Object.assign(out.blocks, parts.blocks);
       out.newItems.push(...(parts.newItems ?? []));
+      out.commands.push(...(parts.commands ?? []));
     } catch (error) {
       report(`No se pudo activar «${plugin.name}»: ${error}`);
     }

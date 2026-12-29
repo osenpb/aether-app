@@ -1,0 +1,24 @@
+dialog.cal { width: min(860px, 94vw); max-height: 90vh; padding: 14px; overflow: auto; }
+.cal-loading { margin: 0; padding: 60px; text-align: center; color: var(--muted); }
+.cal-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.cal-head h3 { flex: 1; margin: 0; font-size: 17px; text-transform: capitalize; }
+.cal-head button { padding: 4px 11px; background: var(--hover); border: 1px solid var(--border); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-name { padding: 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.cal-grid .cal-day { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 2px; height: 70px; padding: 5px 6px; overflow: hidden; text-align: left; border: 1px solid var(--border); }
+.cal-day.other { opacity: .45; }
+.cal-day.today b { color: var(--link); }
+.cal-day.chosen { border-color: var(--link); background: var(--hover); }
+.cal-day b { font-size: 12px; font-weight: 600; }
+.cal-day span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; line-height: 1.35; padding: 0 4px; border-radius: 4px; background: var(--raised); }
+.cal-day span.task { background: color-mix(in srgb, var(--warn) 22%, transparent); }
+.cal-day span.done { opacity: .6; text-decoration: line-through; }
+.cal-day small { font-size: 10px; color: var(--faint); }
+.cal-list { margin-top: 12px; }
+.cal-list h4 { margin: 0 0 6px; font-size: 13px; text-transform: capitalize; }
+.cal-list p { margin: 4px 0; font-size: 13px; color: var(--muted); }
+.cal-list .cal-item { display: flex; width: 100%; justify-content: space-between; gap: 12px; padding: 6px 8px; text-align: left; }
+.cal-item:hover { background: var(--hover); }
+.cal-item.done { text-decoration: line-through; color: var(--muted); }
+.cal-item small { color: var(--faint); }
+.cal-list .cal-log { margin-top: 8px; padding: 6px 12px; background: var(--hover); border: 1px solid var(--border); }
