@@ -20,7 +20,7 @@ export function noteButton(path: string, label: string, open: (path: string, new
 const TONES = ["#8aadf4", "#a6d189", "#e5c890", "#ee99a0", "#81c8e4", "#c6a0f6", "#f5a97f", "#8f86f0", "#8bd5ca"];
 
 /** "01 - Backend" is shown as "Backend": the number is only there to order it. */
-export const folderLabel = (name: string) => name.replace(/^\d+\s*[-.]\s*/, "") || name;
+export const folderLabel = (name: string) => name.replace(/^\d{1,3}\s*[-.]\s+/, "") || name;
 
 function folderSummary(name: string, tone?: string) {
   const summary = document.createElement("summary");
@@ -60,7 +60,7 @@ export function tree(
       build(child, `${key}/`, children);
     }
     for (const path of [...folder.notes].sort((a, b) => byName(noteName(a), noteName(b))))
-      into.append(noteButton(path, noteName(path), open));
+      into.append(noteButton(path, folderLabel(noteName(path)), open));
   };
   const root = document.createDocumentFragment();
   build(group(notes, folders), "", root);

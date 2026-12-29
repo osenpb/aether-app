@@ -47,3 +47,10 @@ body[data-view="files"] #list > button { padding-left: 40px; }
 #list { border: 1px solid transparent; }
 #list.drop, details.drop { background: color-mix(in srgb, var(--link) 10%, transparent); border-radius: var(--radius); }
 #list input.rename { padding: 3px 9px; margin: 1px 0; border-color: var(--link); }
+
+/* A quiet tree: one line per entry, and arrows only while the pointer is over the list. */
+#list button, #list summary span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#list button { display: block; line-height: 22px; }
+#list summary::after { opacity: 0; transition: opacity .15s, transform .12s; }
+#list:hover summary::after, #list summary:focus-visible::after { opacity: 1; }
+details > .children { border-left-color: color-mix(in srgb, var(--border) 55%, transparent); }
