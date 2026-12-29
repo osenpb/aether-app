@@ -1,5 +1,7 @@
 // Start-up: builds the pieces and connects them. No behaviour of its own.
+import { DIARY_TEXT, diaryPath } from "../lib/diary";
 import { resolveLink } from "../lib/links";
+import { themes } from "../lib/themes";
 import { follow, toggle, visit } from "../lib/recent";
 import { invalidName, join, parent } from "../lib/names";
 import { RANGES, type Settings } from "../lib/settings";
@@ -100,6 +102,7 @@ const home = createHome({
   open: (path) => void workspace.open(path),
   actions: () => [
     { label: "＋ Nota", run: () => newNote("") },
+    { label: "Bitácora de hoy", run: () => void today() },
     ...newItems.map((item) => ({ label: item.label, run: () => item.run("", app) })),
   ],
 });
@@ -214,10 +217,10 @@ const explorer = createExplorer({
     })),
   active: () => workspace.tabs.active,
   search: (query) => backend.search(query),
+  read: (path) => backend.read(path),
   galleries: () => backend.containing("```aether-assets"),
   open: (path, newTab) => void workspace.open(path, newTab),
   newNote,
-  read: (path) => backend.read(path),
   newFolder: (folder) => void newFolder(folder),
   rename: (path, name, isNote) => void files.rename(path, name, isNote),
   remove: (path, isNote) => void files.remove(path, isNote),
@@ -228,7 +231,37 @@ const explorer = createExplorer({
 });
 
 const layout = createLayout(() => pane.measure());
-const quickOpen = createQuickOpen(() => workspace.entries.notes, (path) => void workspace.open(path, true));
+async function today() {
+  const { folder, path } = diaryPath(workspace.entries.folders, new Date());
+  try {
+    if (!workspace.entries.notes.includes(path)) {
+      if (!workspace.entries.folders.includes(folder)) await app.createFolder(folder);
+      await app.create(path, DIARY_TEXT);
+    }
+    await workspace.open(path, true);
+  } catch (error) {
+    toast(String(error), "error");
+  }
+}
+
+const quickOpen = createQuickOpen(
+  () => workspace.entries.notes,
+  (path) => void workspace.open(path, true),
+  () => [
+    { label: "Bitácora de hoy", hint: "Ctrl+Shift+D", run: () => void today() },
+    { label: "Nueva nota", hint: "Ctrl+N", run: () => newNote() },
+    { label: "Nueva carpeta", run: () => void newFolder() },
+    ...newItems.map((item) => ({ label: item.label, run: () => item.run(here(), app) })),
+    { label: "Inicio", hint: "Alt+Inicio", run: () => void workspace.home() },
+    { label: "Buscar en las notas", hint: "Ctrl+Shift+F", run: search },
+    { label: "Ajustes", hint: "Ctrl+,", run: () => openSettings() },
+    ...themes.map((theme) => ({
+      label: `Tema: ${theme.name}`,
+      run: () => settings.update((s) => Object.assign(s.appearance, theme.values, { theme: theme.id })),
+    })),
+  ],
+  recent,
+);
 
 /** An unresolved link creates its note, as in Obsidian. */
 function followLink(target: string) {
@@ -283,6 +316,7 @@ const shortcuts: Shortcut[] = [
       pane.focusTitle();
     },
   },
+  { label: "Bitácora de hoy", keys: "Ctrl+Shift+D", run: () => void today() },
   { label: "Inicio", keys: "Alt+Home", run: () => void workspace.home() },
   { label: "Atrás", keys: "Alt+←", run: () => void workspace.back() },
   { label: "Adelante", keys: "Alt+→", run: () => void workspace.forward() },

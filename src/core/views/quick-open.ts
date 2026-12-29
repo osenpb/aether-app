@@ -3,7 +3,9 @@ import { noteName } from "../../lib/links";
 import { byId, el } from "../dom";
 import { noteButton } from "./tree";
 
-export function createQuickOpen(notes: () => string[], open: (path: string) => void) {
+export interface Command { label: string; hint?: string; run(): void }
+
+export function createQuickOpen(notes: () => string[], open: (path: string) => void, commands: () => Command[], recent: () => string[]) {
   const dialog = byId<HTMLDialogElement>("switcher"), input = byId<HTMLInputElement>("name");
   const matches = byId("matches");
   let selected = 0;
@@ -21,14 +23,33 @@ export function createQuickOpen(notes: () => string[], open: (path: string) => v
     all[selected]?.scrollIntoView({ block: "nearest" });
   }
 
+  const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+  /** Notes first and actions below; `>` shows actions only. */
   function filter() {
-    const words = input.value.toLowerCase().split(/\s+/);
-    const found = notes().filter((path) => words.every((w) => path.toLowerCase().includes(w))).slice(0, 30);
-    matches.replaceChildren(...found.map((path) => {
-      const button = noteButton(path, noteName(path), pick);
-      button.append(el("small", "", path.slice(0, path.lastIndexOf("/") + 1)));
-      return button;
-    }));
+    const only = input.value.startsWith(">");
+    const words = plain(input.value.replace(/^>/, "")).split(/\s+/).filter(Boolean);
+    const fits = (text: string) => words.every((w) => plain(text).includes(w));
+    const all = words.length ? notes() : [...recent(), ...notes().filter((path) => !recent().includes(path))];
+    const found = only ? [] : all.filter(fits).slice(0, words.length ? 30 : 6);
+    const actions = commands().filter((command) => fits(command.label));
+    matches.replaceChildren(
+      ...found.map((path) => {
+        const button = noteButton(path, noteName(path), pick);
+        button.append(el("small", "", path.slice(0, path.lastIndexOf("/") + 1)));
+        return button;
+      }),
+      ...(actions.length ? [el("h4", "", "Acciones")] : []),
+      ...actions.map((command) => {
+        const button = el("button", "", command.label);
+        button.append(el("small", "", command.hint ?? ""));
+        button.onclick = () => {
+          dialog.close();
+          command.run();
+        };
+        return button;
+      }),
+    );
     select(0);
   }
 
@@ -39,7 +60,10 @@ export function createQuickOpen(notes: () => string[], open: (path: string) => v
       select(selected + (event.key === "ArrowDown" ? 1 : -1));
     }
     const item = items()[selected];
-    if (event.key === "Enter" && item) pick(item.dataset.path!);
+    if (event.key === "Enter" && item) {
+      event.preventDefault();
+      item.click();
+    }
   };
 
   return () => {
