@@ -15,6 +15,8 @@ export interface Appearance {
   textSize: number;
   lineHeight: number;
   readableWidth: boolean;
+  /** Headings take the colour of the theme. */
+  coloredHeadings: boolean;
 }
 export interface EditorSettings { spellcheck: boolean; showTitle: boolean }
 export interface PluginSettings { enabled?: boolean; options: Record<string, boolean> }
@@ -36,7 +38,7 @@ export const RANGES = { textSize: [12, 24, 1], lineHeight: [1.2, 2, 0.05], zoom:
 export const defaults = (): Settings => ({
   appearance: {
     theme: "aether", zoom: 1, background: "#15171f", sidebar: "#0d0e13", text: "#cfd2dc", link: "#a49cf5", code: "#8bd5ca",
-    textFont: "Outfit", monoFont: "Consolas", textSize: 16, lineHeight: 1.65, readableWidth: false,
+    textFont: "Outfit", monoFont: "Consolas", textSize: 16, lineHeight: 1.65, readableWidth: false, coloredHeadings: true,
   },
   editor: { spellcheck: false, showTitle: true },
   plugins: {},

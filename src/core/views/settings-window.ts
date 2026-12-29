@@ -93,8 +93,8 @@ export function createSettingsWindow(host: SettingsHost) {
     const reset = el("button", "plain", "Restablecer");
     reset.onclick = () => {
       change((s) => {
-        const { zoom, theme, readableWidth } = s.appearance;
-        s.appearance = { ...defaults().appearance, ...themeOf(theme).values, zoom, theme, readableWidth };
+        const { zoom, theme, readableWidth, coloredHeadings } = s.appearance;
+        s.appearance = { ...defaults().appearance, ...themeOf(theme).values, zoom, theme, readableWidth, coloredHeadings };
       });
       render();
     };
@@ -112,6 +112,7 @@ export function createSettingsWindow(host: SettingsHost) {
       row("Fuente del código", "", select(a.monoFont, MONO_FONTS, look("monoFont"))),
       row("Tamaño del texto", "", range(a.textSize, RANGES.textSize, look("textSize"))),
       row("Interlineado", "", range(a.lineHeight, RANGES.lineHeight, look("lineHeight"))),
+      row("Títulos con color", "Cada tema tiene el suyo.", toggle(a.coloredHeadings, look("coloredHeadings"))),
       row("Ancho de lectura", "Limita el ancho de la nota.", toggle(a.readableWidth, look("readableWidth"))),
       row("Valores de partida", "Vuelve a los colores y fuentes del tema elegido.", reset),
     ];

@@ -4,6 +4,7 @@ import type { Appearance } from "../lib/settings";
 export function applyAppearance(look: Appearance) {
   const set = (name: string, value: string) => document.documentElement.style.setProperty(name, value);
   document.documentElement.dataset.theme = look.theme;
+  document.documentElement.dataset.headings = look.coloredHeadings ? "color" : "plain";
   set("--bg", look.background);
   set("--sidebar", look.sidebar);
   set("--reading", look.text);
