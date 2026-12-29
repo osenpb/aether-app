@@ -57,7 +57,13 @@ export interface AppAccess {
 }
 
 /** An action plugins add to the palette, the start page and, with `keys`, the keyboard. */
-export interface PluginCommand { label: string; keys?: string; run(app: AppAccess): void }
+export interface PluginCommand {
+  label: string;
+  keys?: string;
+  /** Path of a 24×24 line drawing: the command also gets a button in the side bar. */
+  icon?: string;
+  run(app: AppAccess): void;
+}
 
 export interface BlockContext {
   /** What is written between the fences. */

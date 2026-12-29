@@ -46,7 +46,7 @@ export function createLayout(resized: () => void) {
     setFlag(key, !flag(key));
     apply();
   };
-  byId("toggle").onclick = byId("show-sidebar").onclick = () => toggle("noSidebar");
+  byId("toggle").onclick = () => toggle("noSidebar");
   const toc = () => {
     const off = flag("noOutline");
     document.body.classList.toggle("no-outline", off);

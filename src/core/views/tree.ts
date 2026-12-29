@@ -17,7 +17,8 @@ export function noteButton(path: string, label: string, open: (path: string, new
   return button;
 }
 
-export const TONES = ["#8aadf4", "#a6d189", "#e5c890", "#ee99a0", "#81c8e4", "#c6a0f6", "#f5a97f", "#8f86f0", "#8bd5ca"];
+// Muted on purpose: enough to tell folders apart without competing with the names.
+export const TONES = ["#7f9ac4", "#8fa98a", "#bba57a", "#b58990", "#7ea6b5", "#9f91bd", "#b99278", "#8b8cc0", "#7faca3"];
 
 /** "01 - Backend" is shown as "Backend": the number is only there to order it. */
 export const folderLabel = (name: string) => name.replace(/^\d{1,3}\s*[-.]\s+/, "") || name;
@@ -32,8 +33,9 @@ function folderSummary(name: string, tone?: string, icon?: string) {
   label.textContent = folderLabel(name);
   if (tone) {
     const chip = document.createElement("i");
-    chip.className = "chip";
-    chip.textContent = icon ?? folderLabel(name)[0].toUpperCase();
+    // A folder drawing, unless the user chose an emoji or letter for it.
+    chip.className = icon ? "chip" : "chip folder";
+    chip.textContent = icon ?? "";
     chip.style.setProperty("--tone", tone);
     summary.append(chip);
   }

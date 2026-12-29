@@ -4,13 +4,10 @@ body.no-sidebar aside, body.no-sidebar #resize { display: none; }
 /* A thin strip over the edge: wide enough to grab, invisible until then. */
 #resize { width: 6px; flex: none; margin-right: -6px; z-index: 5; cursor: col-resize; touch-action: none; }
 #resize:hover, #resize.dragging { background: linear-gradient(90deg, transparent 2px, var(--link) 2px 4px, transparent 4px); }
-#show-sidebar { display: none; }
-body.no-sidebar #show-sidebar { display: inline-flex; }
 .bar { border-color: var(--border); }
 .bar { display: flex; align-items: center; gap: 6px; height: 40px; flex: none; padding: 0 10px; }
 .brand { display: flex; align-items: center; gap: 9px; height: 40px; flex: none; padding: 0 12px 0 16px; font-weight: 600; color: var(--strong); }
 .brand img { width: 20px; height: 20px; }
-#toggle { margin-left: auto; color: var(--muted); }
 .finder { display: flex; gap: 6px; padding: 2px 10px 6px; }
 #quick { flex: 1; min-width: 0; gap: 8px; padding: 7px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; color: var(--muted); }
 #quick span { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; }
@@ -29,7 +26,9 @@ body[data-view="search"] .bar.search { display: flex; }
 #list button, #list summary, #matches button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 30px; margin: 1px 0; padding: 4px 10px; border-radius: var(--radius); line-height: 1.4; text-align: left; position: relative; }
 #list summary { list-style: none; cursor: pointer; font-weight: 500; }
 #list summary span { flex: 1; min-width: 0; }
-#list .chip { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 6px; font-style: normal; font-size: 11px; font-weight: 600; color: color-mix(in srgb, var(--tone) 85%, var(--ink)); background: color-mix(in srgb, var(--tone) 18%, transparent); }
+#list .chip { display: grid; place-items: center; flex: none; width: 18px; height: 18px; font-style: normal; font-size: 12px; font-weight: 600; color: color-mix(in srgb, var(--tone) 85%, var(--ink)); }
+#list .chip.folder::before { content: ""; width: 16px; height: 16px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M3 6h6l2 2h10v11H3z'/%3E%3C/svg%3E") center / contain no-repeat; }
+#list details[open] > summary .chip.folder::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M3 19V6h6l2 2h8v3M3 19l3-8h16l-3 8z'/%3E%3C/svg%3E"); }
 /* The arrow sits at the end of the row, out of the way of the names. */
 #list summary::after { content: ""; flex: none; width: 6px; height: 6px; margin-right: 2px; border: solid var(--faint); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); transition: transform .12s; }
 details[open] > summary::after { transform: rotate(135deg); }
@@ -78,3 +77,10 @@ body[data-view="search"] #quicklists { display: none; }
 details.pictures > summary span:last-of-type::after { content: "imgs"; margin-left: 8px; padding: 0 5px; font-size: 10px; font-weight: 500; color: var(--faint); border: 1px solid var(--border); border-radius: 5px; vertical-align: 1px; }
 /* A chain link before the notes that keep resources. */
 #list button.resources::before { content: ""; display: inline-block; flex: none; width: 13px; height: 13px; margin-right: 6px; vertical-align: -2px; background: var(--link); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* The bar of icons at the left edge. */
+#rail { width: 46px; flex: none; display: flex; flex-direction: column; align-items: center; background: var(--sidebar); border-right: 1px solid var(--border); }
+.rail-top { display: flex; align-items: center; justify-content: center; width: 100%; height: 40px; flex: none; }
+#rail-actions, .rail-bottom { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+#rail-actions { padding-top: 6px; }
+.rail-bottom { margin-top: auto; padding: 8px 0 10px; }
+#rail .icon { justify-content: center; width: 32px; height: 32px; }

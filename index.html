@@ -2,8 +2,16 @@
 <html lang="es">
 <head><meta charset="utf-8"><title>Aether</title></head>
 <body>
+  <nav id="rail" aria-label="Accesos">
+    <div class="rail-top" data-tauri-drag-region><button class="icon" id="toggle" title="Mostrar u ocultar el explorador (Ctrl+\)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>
+    <div id="rail-actions"></div>
+    <div class="rail-bottom">
+      <button class="icon" id="help" title="Atajos de teclado"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></button>
+      <button class="icon" id="settings" title="Ajustes (Ctrl+,)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></button>
+    </div>
+  </nav>
   <aside>
-    <div class="brand" data-tauri-drag-region><button id="home" title="Inicio (Alt+Inicio)"><img src="/assets/logo.svg" alt="">Aether</button><button class="icon" id="toggle" title="Mostrar u ocultar el explorador (Ctrl+\)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>
+    <div class="brand" data-tauri-drag-region><button id="home" title="Inicio (Alt+Inicio)"><img src="/assets/logo.svg" alt="">Aether</button></div>
     <div class="finder">
       <button id="quick" title="Abrir nota (Ctrl+P o Ctrl+K)"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h6M14 3l4 4v3M14 3v4h4"/><circle cx="16" cy="16" r="3"/><path d="M18.5 18.5 21 21"/></svg><span>Abrir nota…</span><kbd>Ctrl K</kbd></button>
       <button class="icon" id="view-search" title="Buscar (Ctrl+Shift+F)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg></button>
@@ -20,8 +28,6 @@
     <div id="list"></div>
     <div class="vault">
       <button id="pick" title="Cambiar de vault"><svg viewBox="0 0 24 24"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg><span id="vault-name">Abrir vault…</span></button>
-      <button class="icon" id="help" title="Atajos de teclado"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></button>
-      <button class="icon" id="settings" title="Ajustes (Ctrl+,)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></button>
     </div>
   </aside>
   <div id="resize" title="Arrastra para cambiar el ancho; doble clic para volver"></div>
@@ -36,7 +42,6 @@
     </div>
     <div class="sheet">
     <div class="bar">
-      <button class="icon" id="show-sidebar" title="Mostrar u ocultar el explorador (Ctrl+\)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
       <button class="icon" id="back" title="Atrás (Alt+←)"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
       <button class="icon" id="forward" title="Adelante (Alt+→)"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <div id="path"></div>

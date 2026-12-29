@@ -1,5 +1,6 @@
 // Start-up: builds the pieces and connects them. No behaviour of its own.
 import { DIARY_TEXT, diaryPath } from "../lib/diary";
+import { renderRail } from "./views/rail";
 import { safeName } from "../lib/assets";
 import { resolveLink } from "../lib/links";
 import { isPicturesFolder, pastedName, picturesFor } from "../lib/pictures";
@@ -257,6 +258,11 @@ async function applySettings({ appearance, editor, plugins: chosen }: Settings) 
   shortcuts.splice(fixedShortcuts, Infinity, ...commands.filter((c) => c.keys)
     .map((c) => ({ label: c.label, keys: c.keys!, run: () => c.run(app) })));
   pane.configure({ ...editor, ...parts });
+  renderRail([
+    { label: "Inicio", keys: "Alt+Inicio", icon: "M4 11l8-7 8 7M6 10v10h12V10", run: () => void workspace.home() },
+    { label: "Bitácora de hoy", keys: "Ctrl+Shift+D", icon: "M6 4h13v16H6zM6 4v16M3 8h3M3 12h3M3 16h3M10 9h5M10 13h5", run: () => void today() },
+    ...commands.filter((c) => c.icon).map((c) => ({ label: c.label, keys: c.keys, icon: c.icon!, run: () => c.run(app) })),
+  ]);
   // The start page lists what the plugins can create.
   if (!workspace.tabs.active && workspace.root) pane.empty("Elige una nota");
 }
