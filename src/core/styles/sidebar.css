@@ -1,6 +1,9 @@
 /* Sidebar */
-aside { width: min(272px, 36vw); flex: none; display: flex; flex-direction: column; background: var(--sidebar); }
-body.no-sidebar aside { display: none; }
+aside { width: min(var(--sidebar-width, 272px), 50vw); flex: none; display: flex; flex-direction: column; background: var(--sidebar); }
+body.no-sidebar aside, body.no-sidebar #resize { display: none; }
+/* A thin strip over the edge: wide enough to grab, invisible until then. */
+#resize { width: 6px; flex: none; margin-right: -6px; z-index: 5; cursor: col-resize; touch-action: none; }
+#resize:hover, #resize.dragging { background: linear-gradient(90deg, transparent 2px, var(--link) 2px 4px, transparent 4px); }
 #show-sidebar { display: none; }
 body.no-sidebar #show-sidebar { display: inline-flex; }
 .bar { border-color: var(--border); }
@@ -31,6 +34,8 @@ body[data-view="search"] .bar.search { display: flex; }
 #list summary::after { content: ""; flex: none; width: 6px; height: 6px; margin-right: 2px; border: solid var(--faint); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); transition: transform .12s; }
 details[open] > summary::after { transform: rotate(135deg); }
 details > .children { margin-left: 19px; border-left: 1px solid var(--border); padding-left: 7px; }
+/* Deeper down, every pixel of indent is a letter less of the name. */
+.children .children { margin-left: 8px; padding-left: 3px; }
 body[data-view="files"] #list > button { padding-left: 40px; }
 .children button { color: var(--muted); }
 #list button:hover, #list summary:hover, #matches button:hover { background: var(--hover); color: var(--text); }
