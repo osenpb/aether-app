@@ -117,7 +117,9 @@ export function liveDecorations(state: EditorState, focused: boolean): Decoratio
         const draw = state.facet(blockRenderers)[language];
         const start = doc.lineAt(from).from, end = doc.lineAt(to).to;
         const closed = doc.lineAt(to).number > doc.lineAt(from).number && /^\s*(```|~~~)\s*$/.test(doc.lineAt(to).text);
-        if (draw && closed && start === from && !touches(start, end)) {
+        // Only a cursor inside shows the source: it rests on the edge when a note opens.
+        const within = focused && state.selection.ranges.some((r) => r.from < end && r.to > start);
+        if (draw && closed && start === from && !within) {
           const first = doc.lineAt(from).number + 1, last = doc.lineAt(to).number - 1;
           const source = first <= last ? doc.sliceString(doc.line(first).from, doc.line(last).to) : "";
           block(start, end, new PluginBlock(language, source, draw));

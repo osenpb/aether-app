@@ -98,6 +98,19 @@ describe("plugin blocks", () => {
     liveDecorations(state, false).between(0, doc.length, (_, __, deco) => { if (deco.spec.widget) count++; });
     return count;
   };
+  it("shows the source only with the cursor inside, not on an edge", () => {
+    const doc = "```x\na\n```\n";
+    const drawn = (anchor: number) => {
+      const state = EditorState.create({
+        doc, selection: { anchor }, extensions: [markdown({ base: markdownLanguage }), blockRenderers.of({ x: draw })],
+      });
+      let found = false;
+      liveDecorations(state, true).between(0, doc.length, (_, __, deco) => { if (deco.spec.widget) found = true; });
+      return found;
+    };
+    expect([0, doc.length - 1, doc.length].map(drawn)).toEqual([true, true, true]);
+    expect(drawn(5)).toBe(false);
+  });
   it("replaces only closed blocks of its language", () => {
     expect(widgets("```x\na: 1\n```")).toBe(1);
     expect(widgets("```y\na\n```")).toBe(0);
