@@ -1,0 +1,20 @@
+.lib { font: 13px var(--ui-font); white-space: normal; user-select: none; cursor: default; border: 1px solid transparent; border-radius: 12px; }
+.lib.over { border-color: var(--link); }
+.lib-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.lib-bar input { flex: 1; min-width: 0; }
+.lib-bar select { padding: 6px 8px; background: var(--hover); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); font: inherit; }
+.lib-count { color: var(--muted); white-space: nowrap; }
+.lib .lib-add { padding: 6px 12px; background: var(--hover); border: 1px solid var(--border); white-space: nowrap; }
+.lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.lib-empty { grid-column: 1 / -1; padding: 50px 0; text-align: center; color: var(--muted); }
+.lib-card { display: flex; flex-direction: column; gap: 3px; padding: 8px; border: 1px solid var(--border); border-radius: 12px; min-width: 0; }
+.lib-card:hover { background: var(--hover); }
+.lib .lib-cover { display: flex; align-items: center; justify-content: center; aspect-ratio: 2 / 3; padding: 0; margin-bottom: 5px; overflow: hidden; border-radius: 6px; background: var(--raised); }
+.lib-cover img { width: 100%; height: 100%; object-fit: contain; }
+.lib-cover span { padding: 12px; font-size: 13px; font-weight: 600; color: var(--text); text-align: center; }
+.lib-card strong, .lib-card small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lib-card strong { color: var(--text); font-weight: 600; }
+.lib-card small { color: var(--muted); }
+.lib-stars { display: flex; }
+.lib .lib-stars button { padding: 0 1px; font-size: 14px; color: var(--faint); opacity: .55; }
+.lib .lib-stars button.on { color: var(--warn); opacity: 1; }

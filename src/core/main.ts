@@ -58,6 +58,7 @@ const app: AppAccess = {
     await storeFile(path, bytes, isPicturesFolder(parent(path), settings.current.folders));
   },
   removeFile: (path) => files.remove(path, false),
+  bytes: (path) => backend.readAsset(path),
   image: (path) => images.url(path, ""),
   openUrl: (url) => void backend.openUrl(url).catch((error) => toast(String(error), "error")),
   menu,

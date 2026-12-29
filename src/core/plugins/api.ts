@@ -34,6 +34,8 @@ export interface AppAccess {
   addFile(path: string, bytes: ArrayBuffer): Promise<void>;
   /** Asks first, then sends the file to the recycle bin. */
   removeFile(path: string): Promise<void>;
+  /** The contents of a file that is not a note. */
+  bytes(path: string): Promise<ArrayBuffer>;
   /** A URL to show an image of the vault. */
   image(path: string): Promise<string> | null;
   /** Opens a web address in the browser. */
