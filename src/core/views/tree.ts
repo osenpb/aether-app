@@ -22,7 +22,7 @@ export const TONES = ["#8aadf4", "#a6d189", "#e5c890", "#ee99a0", "#81c8e4", "#c
 /** "01 - Backend" is shown as "Backend": the number is only there to order it. */
 export const folderLabel = (name: string) => name.replace(/^\d{1,3}\s*[-.]\s+/, "") || name;
 
-export type Looks = Record<string, { icon?: string; color?: string }>;
+export type Looks = Record<string, { icon?: string; color?: string; images?: boolean }>;
 
 function folderSummary(name: string, tone?: string, icon?: string) {
   const summary = document.createElement("summary");
@@ -57,7 +57,8 @@ export function tree(
       details.open = opened.has(key);
       // Top folders always carry a mark; deeper ones only when the user gave them one.
       const look = looks[key];
-      const tone = look?.color ?? (!prefix || look ? TONES[index % TONES.length] : undefined);
+      if (look?.images) details.classList.add("pictures");
+      const tone = look?.color ?? (!prefix || look?.color || look?.icon ? TONES[index % TONES.length] : undefined);
       const summary = folderSummary(name, tone, look?.icon);
       const children = document.createElement("div");
       children.className = "children";
@@ -119,6 +120,8 @@ export interface TreeActions {
   isPinned(path: string): boolean;
   togglePin(path: string): void;
   customize(folder: string): void;
+  isPictures(folder: string): boolean;
+  togglePictures(folder: string): void;
   remove(path: string, isNote: boolean): void;
   move(from: string, to: string): void;
   /** Entries added by plugins to the create section. */
@@ -141,7 +144,10 @@ export function bindTree(list: HTMLElement, actions: TreeActions) {
       ...(entry.isNote ? [{ label: "Abrir en pestaña nueva", hint: "Ctrl+clic", run: () => actions.open(entry.path, true) }] : []),
       ...(entry.isNote ? [{ label: actions.isPinned(entry.path) ? "Quitar de fijadas" : "Fijar arriba", run: () => actions.togglePin(entry.path) }] : []),
       ...create,
-      ...(entry.isNote ? [] : [{ label: "Icono y color…", run: () => actions.customize(entry.path) }]),
+      ...(entry.isNote ? [] : [
+        { label: "Icono y color…", run: () => actions.customize(entry.path) },
+        { label: actions.isPictures(entry.path) ? "Quitar marca de imágenes" : "Marcar como carpeta de imágenes", run: () => actions.togglePictures(entry.path) },
+      ]),
       null,
       { label: "Renombrar", hint: "F2", run: () => actions.startRename(entry) },
       { label: "Eliminar", hint: "Supr", danger: true, run: () => actions.remove(entry.path, entry.isNote) },

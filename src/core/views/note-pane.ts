@@ -22,6 +22,7 @@ export interface PaneActions {
   openTag(tag: string): void;
   image(target: string, note: string): Promise<string> | null;
   rename(path: string, name: string): void;
+  attach(file: File, note: string): Promise<string | null>;
   home(message: string): HTMLElement;
   drawing(text: string, note: string): Promise<SVGSVGElement>;
   backlinks(path: string, resized: () => void): HTMLElement;
@@ -173,6 +174,7 @@ export class NotePane {
       openTag: (tag) => this.actions.openTag(tag),
       image: (target) => this.actions.image(target, path),
       rename: (name) => this.actions.rename(path, name),
+      attach: (file) => this.actions.attach(file, path),
       footer: (resized) => this.actions.backlinks(path, resized),
     };
     // A renderer is told which note it is in.

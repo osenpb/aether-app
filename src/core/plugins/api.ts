@@ -30,7 +30,7 @@ export interface AppAccess {
   folders(): string[];
   /** Relative paths of everything that is not a note. */
   assets(): string[];
-  /** Fails with "exists" rather than replacing a file. */
+  /** Fails with "exists" rather than replacing a file. In a pictures folder it may be compressed and renamed. */
   addFile(path: string, bytes: ArrayBuffer): Promise<void>;
   /** Asks first, then sends the file to the recycle bin. */
   removeFile(path: string): Promise<void>;

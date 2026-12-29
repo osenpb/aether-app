@@ -27,7 +27,7 @@ export function folderLookDialog(name: string, current: FolderLook, change: (loo
     reset.onclick = () => {
       delete look.icon;
       delete look.color;
-      change({});
+      change({ ...look });
       draw();
     };
     const done = el("button", "plain", "Listo");

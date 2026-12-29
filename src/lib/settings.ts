@@ -1,5 +1,6 @@
 // The user's settings: defaults, and reading a file that may be old or hand-edited.
 import type { Review } from "./cards";
+import { QUALITIES, Quality } from "./pictures";
 import { themes } from "./themes";
 
 export interface Appearance {
@@ -19,9 +20,9 @@ export interface Appearance {
   /** Headings take the colour of the theme. */
   coloredHeadings: boolean;
 }
-export interface EditorSettings { spellcheck: boolean; showTitle: boolean }
+export interface EditorSettings { spellcheck: boolean; showTitle: boolean; images: Quality }
 export interface PluginSettings { enabled?: boolean; options: Record<string, boolean> }
-export interface FolderLook { icon?: string; color?: string }
+export interface FolderLook { icon?: string; color?: string; images?: boolean }
 export interface Settings {
   appearance: Appearance;
   editor: EditorSettings;
@@ -43,7 +44,7 @@ export const defaults = (): Settings => ({
     theme: "aether", zoom: 1, background: "#15171f", sidebar: "#0d0e13", text: "#cfd2dc", link: "#a49cf5", code: "#8bd5ca",
     textFont: "Outfit", monoFont: "Consolas", textSize: 16, lineHeight: 1.65, readableWidth: false, coloredHeadings: true,
   },
-  editor: { spellcheck: false, showTitle: true },
+  editor: { spellcheck: false, showTitle: true, images: "equilibrada" },
   plugins: {},
   pinned: [],
   folders: {},
@@ -77,6 +78,7 @@ export function parseSettings(text: string | null): { settings: Settings; broken
   if (!isObject(data)) return { settings, broken: true };
   merge(settings.appearance, data.appearance);
   merge(settings.editor, data.editor);
+  if (!QUALITIES.includes(settings.editor.images)) settings.editor.images = "equilibrada";
   if (Array.isArray(data.pinned)) settings.pinned = data.pinned.filter((path): path is string => typeof path === "string");
   if (isObject(data.folders)) {
     for (const [path, value] of Object.entries(data.folders)) {
@@ -85,7 +87,8 @@ export function parseSettings(text: string | null): { settings: Settings; broken
       // An icon is one emoji or letter; a colour ends up in CSS, so only plain ones.
       if (typeof value.icon === "string" && value.icon && value.icon.length <= 8) look.icon = value.icon;
       if (typeof value.color === "string" && /^#[0-9a-f]{6}$/i.test(value.color)) look.color = value.color;
-      if (look.icon || look.color) settings.folders[path] = look;
+      if (value.images === true) look.images = true;
+      if (look.icon || look.color || look.images) settings.folders[path] = look;
     }
   }
   if (isObject(data.reviews)) {

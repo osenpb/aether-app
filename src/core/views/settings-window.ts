@@ -1,5 +1,6 @@
 // The settings window: sections on the left, their controls on the right.
 import { Appearance, defaults, MONO_FONTS, RANGES, Settings, TEXT_FONTS } from "../../lib/settings";
+import { QUALITIES, Quality } from "../../lib/pictures";
 import { Theme, themeOf, themes } from "../../lib/themes";
 import { byId, el } from "../dom";
 import type { PluginManifest } from "../plugins/api";
@@ -123,6 +124,8 @@ export function createSettingsWindow(host: SettingsHost) {
     return [
       row("Título en la nota", "Muestra el nombre sobre el texto; editarlo renombra.",
         toggle(e.showTitle, (v) => change((s) => (s.editor.showTitle = v)))),
+      row("Compresión de imágenes", "Al pegar en una nota o añadir a una carpeta de imágenes. Equilibrada pesa mucho menos.",
+        select(e.images, QUALITIES, (v) => change((s) => (s.editor.images = v as Quality)))),
       row("Corrector ortográfico", "El de Windows.", toggle(e.spellcheck, (v) => change((s) => (s.editor.spellcheck = v)))),
     ];
   }

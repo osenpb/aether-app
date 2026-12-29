@@ -1,9 +1,13 @@
 // Start-up: builds the pieces and connects them. No behaviour of its own.
 import { DIARY_TEXT, diaryPath } from "../lib/diary";
+import { safeName } from "../lib/assets";
 import { resolveLink } from "../lib/links";
+import { isPicturesFolder, pastedName, picturesFor } from "../lib/pictures";
+import { compress } from "./compress";
 import { themes } from "../lib/themes";
+import type { FolderLook } from "../lib/settings";
 import { follow, toggle, visit } from "../lib/recent";
-import { invalidName, join, parent } from "../lib/names";
+import { movedFiles, freeName, invalidName, join, parent } from "../lib/names";
 import { RANGES, type Settings } from "../lib/settings";
 import { plugins } from "../plugins";
 import { applyAppearance } from "./appearance";
@@ -51,8 +55,7 @@ const app: AppAccess = {
   folders: () => workspace.entries.folders,
   assets: () => workspace.entries.assets,
   async addFile(path, bytes) {
-    await backend.addAsset(path, bytes);
-    await workspace.load();
+    await storeFile(path, bytes, isPicturesFolder(parent(path), settings.current.folders));
   },
   removeFile: (path) => files.remove(path, false),
   image: (path) => images.url(path, ""),
@@ -65,6 +68,47 @@ const app: AppAccess = {
   saveReview: (id, review) => settings.update((s) => (s.reviews[id] = review)),
 };
 let newItems: NewItem[] = [];
+
+function setLook(folder: string, look: FolderLook) {
+  settings.update((s) => {
+    if (look.icon || look.color || look.images) s.folders[folder] = look;
+    else delete s.folders[folder];
+  });
+}
+
+/** Writes a new file, compressed first if asked; returns where it ended up. */
+async function storeFile(path: string, bytes: ArrayBuffer, squeeze: boolean) {
+  const folder = parent(path);
+  const file = squeeze ? await compress(path.slice(path.lastIndexOf("/") + 1), bytes, settings.current.editor.images) : null;
+  if (file && !path.endsWith(file.name)) {
+    const dot = file.name.lastIndexOf(".");
+    path = freeName(folder, file.name.slice(0, dot), file.name.slice(dot), workspace.entries.assets);
+  }
+  await backend.addAsset(path, file?.bytes ?? bytes);
+  await workspace.load();
+  return path;
+}
+
+/** A picture pasted or dropped on a note: saved with its context, returns the embed to write. */
+async function attach(file: File, note: string) {
+  const folder = picturesFor(parent(note), settings.current.folders);
+  // The folders are made one by one, and a new one is marked.
+  let made = "";
+  for (const part of folder.split("/")) {
+    made = join(made, part);
+    if (!workspace.entries.folders.includes(made)) await app.createFolder(made);
+  }
+  if (!isPicturesFolder(folder, settings.current.folders)) setLook(folder, { ...settings.current.folders[folder], images: true });
+  const clean = safeName(file.name);
+  const dot = clean.lastIndexOf(".");
+  const extension = dot > 0 ? clean.slice(dot) : `.${file.type.split("/")[1] ?? "png"}`;
+  // A capture has no name of its own.
+  const name = dot > 0 && clean !== "image.png" ? clean.slice(0, dot) : pastedName(new Date());
+  const path = await storeFile(freeName(folder, name, extension, workspace.entries.assets), await file.arrayBuffer(), true);
+  const short = path.slice(path.lastIndexOf("/") + 1);
+  const unique = workspace.entries.assets.filter((p) => p.endsWith(`/${short}`) || p === short).length === 1;
+  return `![[${unique ? short : path}]]`;
+}
 let commands: PluginCommand[] = [];
 
 /** The recent notes of this vault; they stay out of the vault, being of no use to anyone else. */
@@ -86,12 +130,10 @@ function togglePin(path: string) {
   settings.update((s) => (s.pinned = toggle(s.pinned, path)));
 }
 /** Pins and recent notes go on pointing at a note that was renamed or moved. */
-function moved(paths: Map<string, string>) {
+function moved(paths: Map<string, string>, from: string, to: string) {
   localStorage.setItem(recentKey(), JSON.stringify(follow(recent(), paths)));
-  // A renamed folder keeps its icon; its new path is read from where a note of it went.
-  for (const folder of Object.keys(settings.current.folders)) {
-    const [from, to] = [...paths].find(([path]) => path.startsWith(`${folder}/`)) ?? [];
-    const next = from && to ? to.slice(0, to.length - (from.length - folder.length)) : folder;
+  // A renamed folder keeps its icon and mark, also one that holds no notes.
+  for (const [folder, next] of movedFiles(Object.keys(settings.current.folders), from, to)) {
     if (next !== folder) settings.update((s) => {
       s.folders[next] = s.folders[folder];
       delete s.folders[folder];
@@ -130,6 +172,10 @@ function embeddedDrawing(target: string, note: string): Promise<string> | null {
 const pane = new NotePane({
   app,
   drawing,
+  attach: (file, note) => attach(file, note).catch((error) => {
+    toast(`No se pudo guardar la imagen: ${error}`, "error");
+    return null;
+  }),
   home: (message) => home(message),
   backlinks: createBacklinks({
     containing: (needle) => backend.containing(needle),
@@ -206,7 +252,7 @@ async function applySettings({ appearance, editor, plugins: chosen }: Settings) 
   if (!workspace.tabs.active && workspace.root) pane.empty("Elige una nota");
 }
 
-const files = fileActions(workspace, () => pane.focusTitle(), (paths) => moved(paths));
+const files = fileActions(workspace, () => pane.focusTitle(), (paths, from, to) => moved(paths, from, to));
 
 /** The folder where "new" creates things: that of the open note. */
 const here = () => parent(workspace.tabs.active ?? "");
@@ -220,10 +266,13 @@ const explorer = createExplorer({
   entries: () => workspace.entries,
   looks: () => settings.current.folders,
   customize: (folder) => folderLookDialog(folderLabel(folder.slice(folder.lastIndexOf("/") + 1)), settings.current.folders[folder] ?? {}, (look) =>
-    settings.update((s) => {
-      if (look.icon || look.color) s.folders[folder] = look;
-      else delete s.folders[folder];
-    })),
+    setLook(folder, look)),
+  isPictures: (folder) => !!settings.current.folders[folder]?.images,
+  togglePictures(folder) {
+    const on = !settings.current.folders[folder]?.images;
+    setLook(folder, { ...settings.current.folders[folder], images: on || undefined });
+    toast(on ? "Lo que añadas a esta carpeta se comprimirá" : "La carpeta ya no comprime imágenes");
+  },
   active: () => workspace.tabs.active,
   search: (query) => backend.search(query),
   read: (path) => backend.read(path),

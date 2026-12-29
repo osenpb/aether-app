@@ -7,7 +7,7 @@ import type { Workspace } from "./workspace";
 
 const explain = (error: unknown) => (String(error) === "exists" ? "Ya existe algo con ese nombre" : String(error));
 
-export function fileActions(workspace: Workspace, focusTitle: () => void, followed: (moved: Map<string, string>) => void = () => {}) {
+export function fileActions(workspace: Workspace, focusTitle: () => void, followed: (moved: Map<string, string>, from: string, to: string) => void = () => {}) {
   const files = () => [...workspace.entries.notes, ...workspace.entries.assets];
 
   async function create(path: string) {
@@ -75,7 +75,7 @@ export function fileActions(workspace: Workspace, focusTitle: () => void, follow
       }
       await workspace.load();
       await updateLinks(moved, before);
-      followed(moved);
+      followed(moved, from, to);
       await workspace.moved(moved);
     });
   }
