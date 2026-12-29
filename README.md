@@ -1,6 +1,13 @@
-# Aether
+<p align="center">
+  <img src="assets/icon.svg" alt="Aether logo" width="128">
+</p>
 
-A desktop app for writing and organising technical notes. Your notes are plain Markdown files in a folder on your computer: no account, no server, no lock-in.
+<h1 align="center">Aether</h1>
+
+<p align="center">
+  A desktop app for writing and organising technical notes.<br>
+  Your notes are plain Markdown files in a folder on your computer: no account, no server, no lock-in.
+</p>
 
 It is built for the things a developer writes every day: project notes, architecture decisions, diagrams, snippets and a daily log.
 
