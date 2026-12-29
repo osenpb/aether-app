@@ -13,7 +13,7 @@
   --text: #e6e8ef; --muted: #8a8fa1; --faint: #636879; --link-hover: #c4bfff; --quote: #3a3f52;
 }
 :root[data-theme="grafito"] {
-  --heading: #d9bd94;
+  --heading: #e5b96f;
   --border: #2a2c30; --hover: #222427; --raised: #32353a; --selected: #3a3e45;
   --text: #e3e5e8; --muted: #8d9198; --faint: #666a72; --link-hover: #bccde6; --quote: #474b52;
 }

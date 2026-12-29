@@ -81,7 +81,8 @@
 .cm-index-bar button { padding: 2px 8px; font-size: 12px; }
 .cm-index-bar button:hover { background: var(--hover); color: var(--text); }
 
-/* Colour tells the levels apart: sections take it, their parts stay white, the smallest a soft tint. */
+/* Sections and their parts take the colour, told apart by size; the smallest get a soft tint. */
+.cm-editor .cm-line.cm-h2 { font-size: 1.5em; }
 .cm-editor .cm-line.cm-h4, .cm-editor .cm-line.cm-h5 { font-size: 1em; }
-:root[data-headings="color"] .cm-editor :is(.cm-h1, .cm-h2) { color: var(--heading); }
+:root[data-headings="color"] .cm-editor :is(.cm-h1, .cm-h2, .cm-h3) { color: var(--heading); }
 :root[data-headings="color"] .cm-editor :is(.cm-h4, .cm-h5) { color: color-mix(in srgb, var(--heading) 60%, var(--text)); }
