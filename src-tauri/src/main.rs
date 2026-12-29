@@ -6,6 +6,7 @@ mod vault;
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .manage(commands::Current::default())
         .invoke_handler(tauri::generate_handler![
             commands::open_vault,

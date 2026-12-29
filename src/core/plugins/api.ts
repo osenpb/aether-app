@@ -25,6 +25,8 @@ export interface AppAccess {
   create(path: string, text: string): Promise<void>;
   createFolder(path: string): Promise<void>;
   open(path: string): void;
+  /** Opens a web address in the browser. */
+  openUrl(url: string): void;
   menu(x: number, y: number, items: (MenuItem | null)[]): void;
   error(message: string): void;
   /** Asks to pick one card; null if the user closes it. */

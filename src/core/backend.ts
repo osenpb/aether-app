@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { open } from "@tauri-apps/plugin-dialog";
+import { openUrl } from "@tauri-apps/plugin-opener";
 
 export interface Entries { notes: string[]; folders: string[]; assets: string[] }
 export type Opened = Entries & { root: string };
@@ -20,6 +21,7 @@ export const backend = {
   readAsset: (path: string) => invoke<ArrayBuffer>("read_asset", { path }),
 
   setZoom: (factor: number) => getCurrentWebview().setZoom(factor),
+  openUrl: (url: string) => openUrl(url),
   readSettings: () => invoke<string | null>("read_settings"),
   writeSettings: (text: string) => invoke<void>("write_settings", { text }),
 

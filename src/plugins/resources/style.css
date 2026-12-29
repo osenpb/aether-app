@@ -1,0 +1,16 @@
+.res { font: 13.5px var(--ui-font); white-space: normal; user-select: none; padding: 4px 0 12px; cursor: default; }
+.res-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; padding: 12px; background: var(--hover); border: 1px solid var(--border); border-radius: 12px; }
+.res-form input { background: var(--bg); }
+.res-form input:first-child { grid-column: 1 / -1; }
+.res-form .add { justify-content: center; padding: 0 18px; background: var(--selected); color: var(--strong); }
+.res-cards { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.res-card { display: flex; align-items: flex-start; gap: 2px; padding-right: 8px; border: 1px solid var(--border); border-radius: 12px; }
+.res-card:hover { border-color: var(--raised); background: var(--hover); }
+.res .res-open { flex: 1; min-width: 0; flex-direction: column; align-items: flex-start; gap: 3px; padding: 11px 14px; text-align: left; overflow-wrap: anywhere; }
+.res-open strong { font-weight: 600; font-size: 15px; color: var(--link); }
+.res-open span { color: var(--reading); }
+.res-open span:empty { display: none; }
+.res-open small { color: var(--faint); }
+.res .res-tool { padding: 8px 6px 0; color: var(--muted); opacity: 0; }
+.res-card:hover .res-tool, .res .res-tool:focus-visible { opacity: 1; }
+.res-text { margin: 0; color: var(--muted); }

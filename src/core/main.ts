@@ -41,6 +41,7 @@ const app: AppAccess = {
     await workspace.load();
   },
   open: (path) => void workspace.open(path),
+  openUrl: (url) => void backend.openUrl(url).catch((error) => toast(String(error), "error")),
   menu,
   error: (message) => toast(message, "error"),
   choose: chooseDialog,
