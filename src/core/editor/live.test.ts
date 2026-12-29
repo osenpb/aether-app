@@ -48,6 +48,17 @@ describe("live preview", () => {
   });
 });
 
+describe("web addresses", () => {
+  it("can be followed, written as a link or on their own", () => {
+    const state = EditorState.create({ doc: "[a](https://a.dev) y https://b.dev", extensions: markdown({ base: markdownLanguage }) });
+    const urls: string[] = [];
+    liveDecorations(state, false).between(0, state.doc.length, (_, __, deco) => {
+      if (deco.spec.attributes?.["data-url"]) urls.push(deco.spec.attributes["data-url"]);
+    });
+    expect(urls).toEqual(["https://a.dev", "https://b.dev"]);
+  });
+});
+
 describe("parsers", () => {
   it("reads scalar and list properties", () => {
     expect(properties('tipo: "regla"\ntags: [a, b]\nlista:\n  - x\n  - y')).toEqual([

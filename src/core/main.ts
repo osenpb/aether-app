@@ -144,6 +144,10 @@ const quickOpen = createQuickOpen(() => workspace.entries.notes, (path) => void 
 
 /** An unresolved link creates its note, as in Obsidian. */
 function followLink(target: string) {
+  if (/^(https?:\/\/|www\.)/i.test(target)) return app.openUrl(target.startsWith("www.") ? `https://${target}` : target);
+  if (/^[a-z][a-z0-9+.-]+:/i.test(target)) return toast("Aether solo abre direcciones web");
+  // A Markdown link to a note may have its spaces written as %20.
+  try { target = decodeURIComponent(target); } catch { /* a literal % */ }
   const from = workspace.path ?? "";
   const path = resolveLink(target, [...workspace.entries.notes, ...workspace.entries.assets], from);
   if (path) {

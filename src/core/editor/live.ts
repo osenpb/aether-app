@@ -168,13 +168,23 @@ export function liveDecorations(state: EditorState, focused: boolean): Decoratio
         if (!touches(parent.from, parent.to)) out.push(hide.range(from, to));
         return;
       }
+      // An address written on its own, or between angle brackets.
+      if (name === "URL" && !/^(Link|Image|LinkReference)$/.test(node.node.parent?.name ?? "")) {
+        const attributes = touches(from, to) ? undefined : { "data-url": doc.sliceString(from, to) };
+        out.push(Decoration.mark({ class: "cm-link-text", attributes }).range(from, to));
+        return;
+      }
       if (name === "Link") {
         const link = node.node;
         const marks = link.getChildren("LinkMark");
         // Without a URL this is plain brackets, such as the inside of a [[wikilink]].
         if (!link.getChild("URL") || marks.length < 2 || marks[0].to >= marks[1].from) return;
-        out.push(Decoration.mark({ class: "cm-link-text" }).range(marks[0].to, marks[1].from));
-        if (touches(from, to)) return;
+        const editing = touches(from, to);
+        const url = link.getChild("URL")!;
+        // While its markup is on screen a click places the cursor; otherwise it follows.
+        const attributes = editing ? undefined : { "data-url": doc.sliceString(url.from, url.to) };
+        out.push(Decoration.mark({ class: "cm-link-text", attributes }).range(marks[0].to, marks[1].from));
+        if (editing) return;
         out.push(hide.range(marks[0].from, marks[0].to));
         out.push(hide.range(marks[1].from, to));
       }
@@ -258,11 +268,11 @@ export function livePreview(openLink: (target: string) => void, openTag: (tag: s
     EditorView.focusChangeEffect.of((_, focusing) => setFocus.of(focusing)),
     EditorView.domEventHandlers({
       mousedown(event) {
-        const link = (event.target as HTMLElement).closest<HTMLElement>(".cm-wikilink, .cm-tag");
+        const link = (event.target as HTMLElement).closest<HTMLElement>(".cm-wikilink, .cm-tag, [data-url]");
         if (!link || event.button !== 0) return false;
         event.preventDefault();
         if (link.dataset.tag) openTag(link.dataset.tag);
-        else openLink(link.dataset.target!);
+        else openLink(link.dataset.url ?? link.dataset.target!);
         return true;
       },
     }),
