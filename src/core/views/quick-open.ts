@@ -1,11 +1,16 @@
 // Ctrl+P: open a note by typing parts of its path.
+import { matchingFolders } from "../../lib/find";
 import { noteName } from "../../lib/links";
 import { byId, el } from "../dom";
-import { noteButton } from "./tree";
+import { folderLabel, noteButton } from "./tree";
 
 export interface Command { label: string; hint?: string; run(): void }
 
-export function createQuickOpen(notes: () => string[], open: (path: string) => void, commands: () => Command[], recent: () => string[]) {
+export function createQuickOpen(
+  notes: () => string[], open: (path: string) => void,
+  folders: () => string[], openFolder: (path: string) => void,
+  commands: () => Command[], recent: () => string[],
+) {
   const dialog = byId<HTMLDialogElement>("switcher"), input = byId<HTMLInputElement>("name");
   const matches = byId("matches");
   let selected = 0;
@@ -33,10 +38,21 @@ export function createQuickOpen(notes: () => string[], open: (path: string) => v
     const all = words.length ? notes() : [...recent(), ...notes().filter((path) => !recent().includes(path))];
     const found = only ? [] : all.filter(fits).slice(0, words.length ? 30 : 6);
     const actions = commands().filter((command) => fits(command.label));
+    const places = only || !words.length ? [] : matchingFolders(folders(), input.value).slice(0, 6);
     matches.replaceChildren(
       ...found.map((path) => {
         const button = noteButton(path, noteName(path), pick);
         button.append(el("small", "", path.slice(0, path.lastIndexOf("/") + 1)));
+        return button;
+      }),
+      ...(places.length ? [el("h4", "", "Carpetas")] : []),
+      ...places.map((path) => {
+        const button = el("button", "", folderLabel(path.slice(path.lastIndexOf("/") + 1)));
+        button.append(el("small", "", path.slice(0, path.lastIndexOf("/") + 1)));
+        button.onclick = () => {
+          dialog.close();
+          openFolder(path);
+        };
         return button;
       }),
       ...(actions.length ? [el("h4", "", "Acciones")] : []),

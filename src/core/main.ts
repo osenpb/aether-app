@@ -260,6 +260,7 @@ async function applySettings({ appearance, editor, plugins: chosen }: Settings) 
   pane.configure({ ...editor, ...parts });
   renderRail([
     { label: "Inicio", keys: "Alt+Inicio", icon: "M4 11l8-7 8 7M6 10v10h12V10", run: () => void workspace.home() },
+    { label: "Buscar notas y carpetas", keys: "Ctrl+Shift+F", icon: "M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM16 16l4 4", run: search },
     { label: "Bitácora de hoy", keys: "Ctrl+Shift+D", icon: "M6 4h13v16H6zM6 4v16M3 8h3M3 12h3M3 16h3M10 9h5M10 13h5", run: () => void today() },
     ...commands.filter((c) => c.icon).map((c) => ({ label: c.label, keys: c.keys, icon: c.icon!, run: () => c.run(app) })),
   ]);
@@ -278,6 +279,7 @@ async function newFolder(folder = here()) {
 }
 
 const explorer = createExplorer({
+  showTree: () => layout.showView("files"),
   entries: () => workspace.entries,
   looks: () => settings.current.folders,
   customize: (folder) => folderLookDialog(folderLabel(folder.slice(folder.lastIndexOf("/") + 1)), settings.current.folders[folder] ?? {}, (look) =>
@@ -327,6 +329,8 @@ async function openDay(date: Date) {
 const quickOpen = createQuickOpen(
   () => workspace.entries.notes,
   (path) => void workspace.open(path, true),
+  () => workspace.entries.folders,
+  (folder) => explorer.reveal(folder),
   () => [
     { label: "Bitácora de hoy", hint: "Ctrl+Shift+D", run: () => void today() },
     { label: "Nueva nota", hint: "Ctrl+N", run: () => newNote() },

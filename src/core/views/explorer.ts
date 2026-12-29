@@ -1,4 +1,5 @@
 // The sidebar: file tree or search results.
+import { matchingFolders, matchingNotes } from "../../lib/find";
 import { noteName } from "../../lib/links";
 import { snippet } from "../../lib/snippet";
 import type { Entries } from "../backend";
@@ -16,6 +17,8 @@ export interface ExplorerHost extends Omit<TreeActions, "startRename"> {
   /** Notes that hold a list of resources. */
   resources(): Promise<string[]>;
   rename(path: string, name: string, isNote: boolean): void;
+  /** Puts the file tree back in the sidebar. */
+  showTree(): void;
 }
 
 export function createExplorer(host: ExplorerHost) {
@@ -61,8 +64,12 @@ export function createExplorer(host: ExplorerHost) {
     const run = ++searchRun;
     const text = query.value.trim();
     if (!text) return render();
-    const hits = await host.search(text);
+    const { notes, folders } = host.entries();
+    // Names first: what is called like that matters more than what mentions it.
+    const inside = await host.search(text);
     if (run !== searchRun) return;
+    const named = matchingNotes(notes, text);
+    const hits = [...named, ...inside.filter((path) => !named.includes(path))];
     // Context for the first ones; reading hundreds of notes would slow typing down.
     const texts = await Promise.all(hits.slice(0, 40).map((path) => host.read(path).catch(() => "")));
     if (run !== searchRun) return;
@@ -79,7 +86,15 @@ export function createExplorer(host: ExplorerHost) {
       if (folder) button.append(el("small", "", folder));
       return button;
     });
-    list.replaceChildren(...(buttons.length ? buttons : [el("div", "hint", "Sin resultados")]));
+    const places = matchingFolders(folders, text).slice(0, 12).map((path) => {
+      const button = el("button", "hit place", folderLabel(path.slice(path.lastIndexOf("/") + 1)));
+      const above = path.split("/").slice(0, -1).map(folderLabel).join(" / ");
+      button.append(el("small", "", above ? `Carpeta en ${above}` : "Carpeta"));
+      button.onclick = () => reveal(path);
+      return button;
+    });
+    const found = [...places, ...buttons];
+    list.replaceChildren(...(found.length ? found : [el("div", "hint", "Sin resultados")]));
     list.scrollTop = 0;
     markActive();
   }
@@ -88,6 +103,20 @@ export function createExplorer(host: ExplorerHost) {
     searchRun++;
     query.value = "";
     render();
+  }
+
+  /** Leaves the search and opens the tree at a folder. */
+  function reveal(path: string) {
+    searchRun++;
+    query.value = "";
+    host.showTree();
+    render();
+    const node = list.querySelector<HTMLDetailsElement>(`details[data-folder="${CSS.escape(path)}"]`);
+    if (!node) return;
+    for (let up: HTMLElement | null = node; up && up !== list; up = up.parentElement)
+      if (up instanceof HTMLDetailsElement) up.open = true;
+    node.querySelector("summary")!.focus();
+    node.scrollIntoView({ block: "start" });
   }
 
   const startRename = (entry: Entry) => editName(entry, (name) => host.rename(entry.path, name, entry.isNote));
@@ -99,6 +128,7 @@ export function createExplorer(host: ExplorerHost) {
   return {
     render,
     markActive,
+    reveal,
     clearSearch,
     /** Forgets the tree of the previous vault, so no folder stays open by name. */
     reset() {
