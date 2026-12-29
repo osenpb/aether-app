@@ -1,6 +1,7 @@
 // Typing "/" on an empty line offers blocks to insert.
 import { autocompletion, Completion, CompletionContext, pickedCompletion } from "@codemirror/autocomplete";
 import type { EditorView } from "@codemirror/view";
+import { contents } from "../../lib/toc";
 
 /** `$` marks where the cursor ends up. */
 const BLOCKS: [name: string, detail: string, text: string][] = [
@@ -9,6 +10,7 @@ const BLOCKS: [name: string, detail: string, text: string][] = [
   ["Apartado", "pequeño", "### $"],
   ["Lista", "viñetas", "- $"],
   ["Casilla", "tarea", "- [ ] $"],
+  ["Índice", "tabla de contenidos (toc)", "## Índice\n\n- [[#$]]"],
   ["Tabla", "2 columnas", "| $ |  |\n|---|---|\n|  |  |"],
   ["Destacado", "nota", "> [!note] $"],
   ["Aviso", "cuidado", "> [!warning] $"],
@@ -28,9 +30,18 @@ export function expand(text: string) {
   return { insert: text.replace("$", ""), cursor: at < 0 ? text.length : at };
 }
 
-function insert(template: string) {
+/** The index is filled with the headings the note already has. */
+function filled(name: string, template: string, doc: string) {
+  if (name === "Fecha") return expand(`${new Date().toLocaleDateString("sv")}$`);
+  const list = name === "Índice" ? contents(doc) : null;
+  if (!list) return expand(template);
+  const insert = `## Índice\n\n${list}\n`;
+  return { insert, cursor: insert.length };
+}
+
+function insert(name: string, template: string) {
   return (view: EditorView, completion: Completion, from: number, to: number) => {
-    const { insert, cursor } = expand(template || `${new Date().toLocaleDateString("sv")}$`);
+    const { insert, cursor } = filled(name, template, view.state.doc.toString());
     view.dispatch({ changes: { from, to, insert }, selection: { anchor: from + cursor }, annotations: pickedCompletion.of(completion) });
   };
 }
@@ -43,7 +54,7 @@ export function slashSource(context: CompletionContext) {
     from: found.from,
     filter: false,
     options: BLOCKS.filter(([name, detail]) => plain(`${name} ${detail}`).includes(wanted))
-      .map(([label, detail, text]) => ({ label, detail, apply: insert(text) })),
+      .map(([label, detail, text]) => ({ label, detail, apply: insert(label, text) })),
   };
 }
 

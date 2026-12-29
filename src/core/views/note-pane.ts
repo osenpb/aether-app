@@ -4,6 +4,7 @@ import { EditorView } from "@codemirror/view";
 import { isDrawing } from "../../lib/excalidraw";
 import { noteName } from "../../lib/links";
 import { headings } from "../../lib/outline";
+import { headingLine } from "../../lib/toc";
 import { drawingViewer } from "../drawing/viewer";
 import { SaveState } from "../../lib/saver";
 import { byId, el } from "../dom";
@@ -111,17 +112,25 @@ export class NotePane {
     this.view?.requestMeasure();
   }
 
+  private scrollTo(line: number) {
+    if (!this.view) return;
+    const from = this.view.state.doc.line(line).from;
+    this.view.dispatch({ effects: EditorView.scrollIntoView(from, { y: "start", yMargin: 12 }) });
+  }
+
+  /** Brings the heading a link names to the top. */
+  goTo(anchor: string) {
+    const line = this.view && headingLine(this.view.state.doc.toString(), anchor);
+    if (line) this.scrollTo(line);
+  }
+
   /** The headings of the note; a click brings one to the top. */
   private outline(text: string) {
     const found = headings(text);
     const items = found.map((heading) => {
       const button = el("button", "", heading.text);
       button.style.paddingLeft = `${8 + (heading.level - Math.min(...found.map((h) => h.level))) * 12}px`;
-      button.onclick = () => {
-        if (!this.view) return;
-        const from = this.view.state.doc.line(heading.line).from;
-        this.view.dispatch({ effects: EditorView.scrollIntoView(from, { y: "start", yMargin: 12 }) });
-      };
+      button.onclick = () => this.scrollTo(heading.line);
       return button;
     });
     byId("outline").replaceChildren(...(found.length > 1 ? [el("h4", "", "En esta nota"), ...items] : []));

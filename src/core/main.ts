@@ -270,10 +270,12 @@ function followLink(target: string) {
   // A Markdown link to a note may have its spaces written as %20.
   try { target = decodeURIComponent(target); } catch { /* a literal % */ }
   const from = workspace.path ?? "";
+  // `note#heading`: the heading is looked for once the note is on screen.
+  const anchor = target.split(/\\?\|/)[0].split("#").slice(1).join("#").trim();
   const path = resolveLink(target, [...workspace.entries.notes, ...workspace.entries.assets], from);
   if (path) {
-    if (path.toLowerCase().endsWith(".md")) void workspace.open(path);
-    else toast("Aether todavía no abre este tipo de archivo");
+    if (!path.toLowerCase().endsWith(".md")) return toast("Aether todavía no abre este tipo de archivo");
+    void (path === from ? Promise.resolve() : workspace.open(path)).then(() => anchor && pane.goTo(anchor));
     return;
   }
   const name = target.split(/\\?\|/)[0].split("#")[0].trim().replace(/\.md$/i, "");
