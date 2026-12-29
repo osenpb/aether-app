@@ -15,7 +15,7 @@ function picture(source: string, light: boolean) {
     engine ??= import("@d2lang/d2").then(({ D2 }) => new D2());
     const salt = String(++count);
     url = engine
-      .then((d2) => d2.renderSVG(source, { themeID: light ? 0 : 200, layout: "elk", pad: 16, salt }))
+      .then((d2) => d2.renderSVG(source, { themeID: light ? 0 : 200, layout: "elk", pad: 16, scale: 0.85, salt }))
       .then((svg) => URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })));
     drawn.set(key, url);
     url.catch(() => drawn.delete(key));
