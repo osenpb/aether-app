@@ -40,7 +40,7 @@ class PluginBlock extends WidgetType {
       }
     };
     wrap.append(this.draw(this.source, update));
-    if (this.language === "mermaid") {
+    if (this.language === "mermaid" || this.language === "d2") {
       const button = document.createElement("button");
       button.className = "cm-source";
       button.textContent = "Editar";
