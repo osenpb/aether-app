@@ -3,6 +3,8 @@ import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
 import { EditorState, Facet, Range, StateEffect, StateField } from "@codemirror/state";
 import { Decoration, DecorationSet, EditorView, WidgetType } from "@codemirror/view";
 import type { SyntaxNode } from "@lezer/common";
+import { indexLists } from "../../lib/toc";
+import { IndexCard } from "./index-card";
 import {
   BulletWidget, CalloutLabel, CheckWidget, ImageWidget, PropertiesWidget, RuleWidget, TableWidget,
 } from "./widgets";
@@ -90,6 +92,13 @@ export function liveDecorations(state: EditorState, focused: boolean): Decoratio
       eachLine(0, end, (pos) => lineClass(pos, "cm-codeblock"));
       replaced.push([0, end]);
     } else block(0, end, new PropertiesWidget(front[1]));
+  }
+
+  for (const list of indexLists(text)) {
+    const start = doc.line(list.first).from, end = doc.line(list.last).to;
+    // As with plugin blocks, only a cursor strictly inside shows the source.
+    if (focused && state.selection.ranges.some((r) => r.from < end && r.to > start)) continue;
+    if (!inside(start)) block(start, end, new IndexCard(list.items));
   }
 
   const tree = ensureSyntaxTree(state, doc.length, 100) ?? syntaxTree(state);
