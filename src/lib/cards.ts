@@ -1,5 +1,16 @@
 // Study cards written in the notes, and when to see each one again.
-export interface Card { id: string; question: string; answer: string; path: string }
+import { isVocabulary } from "./vocabulary";
+
+export interface Card {
+  id: string;
+  question: string;
+  answer: string;
+  path: string;
+  /** The answer is typed, not just recalled. */
+  type?: boolean;
+  /** The sentence a word was found in. */
+  example?: string;
+}
 export interface Review { due: string; interval: number; ease: number }
 export type Grade = "again" | "good" | "easy";
 
@@ -48,8 +59,20 @@ export function cardSpans(text: string) {
   return found;
 }
 
-export const cardsOf = (path: string, text: string): Card[] =>
-  cardSpans(text).map(({ question, answer }) => ({ id: identify(question), question, answer, path }));
+/** In a vocabulary note each word is also asked the other way round: from its meaning, typed. */
+export function cardsOf(path: string, text: string): Card[] {
+  const words = isVocabulary(text), lines = text.split(/\r?\n/);
+  const plain: Card[] = [], typed: Card[] = [];
+  for (const { question, answer, from, to } of cardSpans(text)) {
+    const card: Card = { id: identify(question), question, answer, path };
+    plain.push(card);
+    if (!words || from !== to) continue;
+    const quote = /^>\s*(.*)$/.exec(lines[to + 1] ?? "")?.[1];
+    card.example = quote?.replace(/\s*\[\[[^\]]*\]\]\s*$/, "") || undefined;
+    typed.push({ ...card, id: identify(`⇄ ${question}`), question: answer, answer: question, type: true });
+  }
+  return [...plain, ...typed];
+}
 
 export const dayOf = (date: Date) => date.toLocaleDateString("sv");
 export const isDue = (review: Review | undefined, today: Date) => !review || review.due <= dayOf(today);

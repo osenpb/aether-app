@@ -44,6 +44,10 @@ export class NotePane {
 
   constructor(private actions: PaneActions) {}
 
+  get current() {
+    return this.path;
+  }
+
   showPanel(note: string, panel: HTMLElement, closed: () => void) {
     this.closePanel();
     if (this.path !== note) return closed();

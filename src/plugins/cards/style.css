@@ -21,3 +21,27 @@ dialog.study .study-source { display: block; margin: 0 auto 8px; font-size: 12px
 .cm-flip-card .back { transform: rotateX(180deg); color: var(--reading); border-color: color-mix(in srgb, var(--link) 50%, var(--border)); }
 .cm-editor .cm-flip-edit { position: absolute; top: 12px; right: 8px; padding: 2px 7px; color: var(--muted); opacity: 0; }
 .cm-flip:hover .cm-flip-edit, .cm-flip-edit:focus-visible { opacity: 1; }
+/* Words: the example, the typed answer and the window that keeps them. */
+.study-kind { font: 600 10px var(--ui-font); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.study-example { margin: 0; font-style: italic; color: var(--muted); }
+.study-input { width: min(320px, 100%); padding: 9px 12px; text-align: center; background: var(--hover); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); font: inherit; font-size: 1.1em; }
+.study-verdict { margin: 0; font: 13px var(--ui-font); }
+.study-verdict.right { color: var(--ok); }
+.study-verdict.wrong { color: var(--danger); }
+dialog.vocab { width: min(460px, 92vw); padding: 18px; }
+.vocab form { display: flex; flex-direction: column; gap: 12px; }
+.vocab h3 { margin: 0; }
+.vocab label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+.vocab [hidden] { display: none; }
+.vocab input, .vocab textarea { padding: 8px 10px; background: var(--hover); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); font: 14px var(--ui-font); }
+.vocab textarea { height: 58px; resize: vertical; }
+.vocab-missing { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); max-height: 90px; overflow: auto; }
+.vocab-missing span { flex-basis: 100%; }
+.vocab-missing button { padding: 3px 9px; border: 1px solid var(--border); border-radius: 999px; }
+.vocab-missing button.on { background: var(--selected); border-color: var(--link); color: var(--text); }
+.vocab-problem { margin: 0; font-size: 12px; color: var(--danger); }
+.vocab-problem:empty { display: none; }
+.vocab-actions { display: flex; gap: 8px; }
+.vocab-actions button { padding: 7px 16px; border: 1px solid var(--border); }
+.vocab-actions .vocab-swap { margin-right: auto; border: 0; padding-left: 0; color: var(--link); }
+.vocab-actions .vocab-save { background: var(--hover); }

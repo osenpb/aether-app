@@ -28,6 +28,7 @@ export function createReader(app: AppAccess, pdf: string, start?: number) {
   const name = baseName(pdf), note = noteOf(pdf);
   const element = el("div", "rd"), bar = el("div", "rd-bar"), pages = el("div", "rd-pages"), grip = el("div", "rd-grip");
   element.append(bar, pages, grip);
+  element.dataset.pdf = name;
   const place = `page:${pdf}`;
   let wanted = start ?? (Number(localStorage.getItem(place)) || 1);
   let zoom = 1, scale = 1, size = { width: 600, height: 800 };
@@ -204,6 +205,15 @@ export function createReader(app: AppAccess, pdf: string, start?: number) {
       popup!.replaceChildren(comment, button("Guardar", "Ctrl+Enter", () => save(page, quote, comment.value)));
       comment.focus();
     }));
+    for (const action of app.selectionActions()) {
+      popup.append(button(action.label, action.label, () => {
+        action.run();
+        popup?.remove();
+        popup = null;
+      }));
+    }
+    // Pressing a button must not lose the selection it is about.
+    popup.onmousedown = (press) => { if ((press.target as HTMLElement).closest("button")) press.preventDefault(); };
     element.append(popup);
   };
 

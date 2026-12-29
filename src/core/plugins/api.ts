@@ -37,6 +37,12 @@ export interface AppAccess {
   /** Opens the note with `panel` next to it, until another note takes its place. */
   beside(note: string, panel: HTMLElement, closed: () => void): Promise<void>;
   closeBeside(): void;
+  /** The path of the open note, or nothing. */
+  current(): string;
+  /** A short notice that something was done. */
+  notify(message: string): void;
+  /** What plugins offer to do with a selected text. */
+  selectionActions(): { label: string; run: () => void }[];
   /** Changes the open note as typing would, so it can be undone; false if it is not the open one. */
   editNote(note: string, change: (text: string) => string): boolean;
   /** The contents of a file that is not a note. */
@@ -62,6 +68,8 @@ export interface PluginCommand {
   keys?: string;
   /** Path of a 24×24 line drawing: the command also gets a button in the side bar. */
   icon?: string;
+  /** A short label: the command is also offered next to text selected in a PDF. */
+  onSelection?: string;
   run(app: AppAccess): void;
 }
 

@@ -64,6 +64,9 @@ const app: AppAccess = {
     pane.showPanel(note, panel, closed);
   },
   closeBeside: () => pane.closePanel(),
+  current: () => pane.current,
+  notify: (message) => toast(message),
+  selectionActions: () => commands.filter((c) => c.onSelection).map((c) => ({ label: c.onSelection!, run: () => c.run(app) })),
   editNote: (note, change) => pane.editNote(note, change),
   bytes: (path) => backend.readAsset(path),
   image: (path) => images.url(path, ""),
