@@ -13,6 +13,10 @@ export interface Theme {
 
 export const themes: Theme[] = [
   {
+    id: "aether", name: "Aether", description: "Tinta y violeta del logo.",
+    values: { background: "#15171f", sidebar: "#0d0e13", text: "#cfd2dc", link: "#a49cf5", code: "#8bd5ca", textFont: "Outfit", monoFont: "Consolas", lineHeight: 1.65 },
+  },
+  {
     id: "noto", name: "Noto", description: "El de tu Obsidian.",
     values: { background: "#141715", sidebar: "#0f1210", text: "#d3d7da", link: "#8ab4f8", code: "#6cc7c9", textFont: "Outfit", monoFont: "Consolas", lineHeight: 1.55 },
   },

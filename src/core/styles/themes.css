@@ -7,6 +7,10 @@
 @import "@fontsource/ibm-plex-mono/latin-400.css";
 @import "@fontsource/ibm-plex-mono/latin-600.css";
 
+:root[data-theme="aether"] {
+  --border: #252936; --hover: #191c26; --raised: #222634; --selected: #2a2945;
+  --text: #e6e8ef; --muted: #8a8fa1; --faint: #636879; --link-hover: #c4bfff; --quote: #3a3f52;
+}
 :root[data-theme="grafito"] {
   --border: #2a2c30; --hover: #222427; --raised: #32353a; --selected: #3a3e45;
   --text: #e3e5e8; --muted: #8d9198; --faint: #666a72; --link-hover: #bccde6; --quote: #474b52;

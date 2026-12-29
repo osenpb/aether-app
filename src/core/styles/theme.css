@@ -25,7 +25,7 @@
   --warn: #fdd663;
   --font: "Outfit", "Segoe UI", sans-serif;
   --mono: Consolas, monospace;
-  --ui-font: var(--font);
+  --ui-font: "Inter Variable", "Segoe UI", sans-serif;
   --text-size: 16px;
   --line: 1.55;
   --radius: 8px;

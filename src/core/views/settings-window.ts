@@ -108,7 +108,7 @@ export function createSettingsWindow(host: SettingsHost) {
       row("Color del texto", "", color(a.text, look("text"))),
       row("Color de los enlaces", "", color(a.link, look("link"))),
       row("Color del código", "", color(a.code, look("code"))),
-      row("Fuente", "Para las notas y la interfaz.", select(a.textFont, TEXT_FONTS, look("textFont"))),
+      row("Fuente", "Para las notas. La interfaz usa Inter.", select(a.textFont, TEXT_FONTS, look("textFont"))),
       row("Fuente del código", "", select(a.monoFont, MONO_FONTS, look("monoFont"))),
       row("Tamaño del texto", "", range(a.textSize, RANGES.textSize, look("textSize"))),
       row("Interlineado", "", range(a.lineHeight, RANGES.lineHeight, look("lineHeight"))),

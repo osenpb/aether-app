@@ -30,8 +30,8 @@ export const RANGES = { textSize: [12, 24, 1], lineHeight: [1.2, 2, 0.05], zoom:
 
 export const defaults = (): Settings => ({
   appearance: {
-    theme: "noto", zoom: 1, background: "#141715", sidebar: "#0f1210", text: "#d3d7da", link: "#8ab4f8", code: "#6cc7c9",
-    textFont: "Outfit", monoFont: "Consolas", textSize: 16, lineHeight: 1.55, readableWidth: false,
+    theme: "aether", zoom: 1, background: "#15171f", sidebar: "#0d0e13", text: "#cfd2dc", link: "#a49cf5", code: "#8bd5ca",
+    textFont: "Outfit", monoFont: "Consolas", textSize: 16, lineHeight: 1.65, readableWidth: false,
   },
   editor: { spellcheck: false, showTitle: true },
   plugins: {},

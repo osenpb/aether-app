@@ -14,7 +14,7 @@ describe("parseSettings", () => {
       appearance: { link: "#ff0000", code: "red;}", textSize: 90, textFont: "Comic", lineHeight: "2" },
       plugins: { "code-blocks": { enabled: false, options: { numbers: true, other: 3 } }, x: 4 },
     }));
-    expect(settings.appearance).toMatchObject({ link: "#ff0000", code: "#6cc7c9", textSize: 24, textFont: "Outfit", lineHeight: 1.55 });
+    expect(settings.appearance).toMatchObject({ link: "#ff0000", code: "#8bd5ca", textSize: 24, textFont: "Outfit", lineHeight: 1.65 });
     expect(settings.plugins).toEqual({ "code-blocks": { enabled: false, options: { numbers: true } } });
   });
 });
@@ -23,6 +23,6 @@ describe("themes and zoom", () => {
   it("keeps known themes and bounds the zoom", () => {
     const read = (appearance: object) => parseSettings(JSON.stringify({ appearance })).settings.appearance;
     expect(read({ theme: "tinta", zoom: 1.3 })).toMatchObject({ theme: "tinta", zoom: 1.3 });
-    expect(read({ theme: "otro", zoom: 9 })).toMatchObject({ theme: "noto", zoom: 2 });
+    expect(read({ theme: "otro", zoom: 9 })).toMatchObject({ theme: "aether", zoom: 2 });
   });
 });
