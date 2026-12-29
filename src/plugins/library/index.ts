@@ -1,5 +1,6 @@
 import type { ActivatePlugin, AppAccess } from "../../core/plugins/api";
-import { libraryFolder } from "../../lib/library";
+import { isPdf, libraryFolder } from "../../lib/library";
+import { openBook } from "./open";
 import { renderLibrary } from "./view";
 import "./style.css";
 
@@ -19,4 +20,10 @@ async function open(app: AppAccess) {
 export const activate: ActivatePlugin = () => ({
   blocks: { "aether-library": renderLibrary },
   commands: [{ label: "Biblioteca", keys: "Ctrl+Shift+B", run: (app) => void open(app) }],
+  // `[[book.pdf#page=12]]` opens the book on that page.
+  opens(path, anchor, app) {
+    if (!isPdf(path)) return false;
+    void openBook(app, path, Number(/page=(\d+)/.exec(anchor)?.[1]) || undefined);
+    return true;
+  },
 });

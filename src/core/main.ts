@@ -58,6 +58,12 @@ const app: AppAccess = {
     await storeFile(path, bytes, isPicturesFolder(parent(path), settings.current.folders));
   },
   removeFile: (path) => files.remove(path, false),
+  async beside(note, panel, closed) {
+    await workspace.open(note);
+    pane.showPanel(note, panel, closed);
+  },
+  closeBeside: () => pane.closePanel(),
+  editNote: (note, change) => pane.editNote(note, change),
   bytes: (path) => backend.readAsset(path),
   image: (path) => images.url(path, ""),
   openUrl: (url) => void backend.openUrl(url).catch((error) => toast(String(error), "error")),
@@ -111,6 +117,7 @@ async function attach(file: File, note: string) {
   return `![[${unique ? short : path}]]`;
 }
 let commands: PluginCommand[] = [];
+let openers: ((path: string, anchor: string, app: AppAccess) => boolean)[] = [];
 
 /** The recent notes of this vault; they stay out of the vault, being of no use to anyone else. */
 const recentKey = () => `recent:${vault}`;
@@ -245,6 +252,7 @@ async function applySettings({ appearance, editor, plugins: chosen }: Settings) 
   if (run !== buildRun) return;
   newItems = parts.newItems;
   commands = parts.commands;
+  openers = parts.openers;
   // The table of shortcuts is read on every key: those of the plugins are swapped in place.
   shortcuts.splice(fixedShortcuts, Infinity, ...commands.filter((c) => c.keys)
     .map((c) => ({ label: c.label, keys: c.keys!, run: () => c.run(app) })));
@@ -342,7 +350,10 @@ function followLink(target: string) {
   const anchor = target.split(/\\?\|/)[0].split("#").slice(1).join("#").trim();
   const path = resolveLink(target, [...workspace.entries.notes, ...workspace.entries.assets], from);
   if (path) {
-    if (!path.toLowerCase().endsWith(".md")) return toast("Aether todavía no abre este tipo de archivo");
+    if (!path.toLowerCase().endsWith(".md")) {
+      if (openers.some((open) => open(path, anchor, app))) return;
+      return toast("Aether todavía no abre este tipo de archivo");
+    }
     void (path === from ? Promise.resolve() : workspace.open(path)).then(() => anchor && pane.goTo(anchor));
     return;
   }

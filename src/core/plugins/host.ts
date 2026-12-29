@@ -8,9 +8,12 @@ export const isEnabled = (plugin: PluginManifest, settings: Settings) =>
 export const optionsOf = (plugin: PluginManifest, settings: Settings): Record<string, boolean> =>
   Object.fromEntries(plugin.options.map((o) => [o.key, settings.plugins[plugin.id]?.options[o.key] ?? o.default]));
 
-export type Loaded = Required<Omit<PluginParts, "editor">> & { editor: NonNullable<PluginParts["editor"]>[] };
+export type Loaded = Required<Omit<PluginParts, "editor" | "opens">> & {
+  editor: NonNullable<PluginParts["editor"]>[];
+  openers: NonNullable<PluginParts["opens"]>[];
+};
 
-export const nothingLoaded = (): Loaded => ({ codeLanguages: [], editor: [], blocks: {}, newItems: [], commands: [] });
+export const nothingLoaded = (): Loaded => ({ codeLanguages: [], editor: [], blocks: {}, newItems: [], commands: [], openers: [] });
 
 /** A plugin that fails to start is reported and left out; the app goes on. */
 export async function loadPlugins(
@@ -27,6 +30,7 @@ export async function loadPlugins(
       Object.assign(out.blocks, parts.blocks);
       out.newItems.push(...(parts.newItems ?? []));
       out.commands.push(...(parts.commands ?? []));
+      if (parts.opens) out.openers.push(parts.opens);
     } catch (error) {
       report(`No se pudo activar «${plugin.name}»: ${error}`);
     }

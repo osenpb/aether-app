@@ -2,6 +2,7 @@
 import type { BlockContext } from "../../core/plugins/api";
 import { Book, bookOf, isPdf, noteOf, Order, rated, shelf } from "../../lib/library";
 import { parent } from "../../lib/names";
+import { openBook } from "./open";
 import { addBooks, prepare } from "./shelf";
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = "") {
@@ -36,8 +37,8 @@ export function renderLibrary({ app, note }: BlockContext): HTMLElement {
   function card(book: Book) {
     const box = el("div", "lib-card");
     const cover = el("button", "lib-cover");
-    cover.title = `Abrir la nota de «${book.title}»`;
-    cover.onclick = () => app.open(book.note);
+    cover.title = `Leer «${book.title}»`;
+    cover.onclick = () => void openBook(app, book.pdf);
     const url = book.cover ? app.image(book.cover) : null;
     const plain = () => cover.replaceChildren(el("span", "", book.title));
     if (url) {
@@ -58,7 +59,12 @@ export function renderLibrary({ app, note }: BlockContext): HTMLElement {
     title.title = book.title;
     const detail = el("small", "", [book.author, book.pages ? `${book.pages} págs.` : ""].filter(Boolean).join(" · ") || "Sin datos");
     detail.title = detail.textContent!;
-    box.append(cover, title, detail, stars);
+    const notes = el("button", "lib-notes", "Apuntes");
+    notes.title = "Abrir la nota del libro";
+    notes.onclick = () => app.open(book.note);
+    const foot = el("div", "lib-foot");
+    foot.append(stars, notes);
+    box.append(cover, title, detail, foot);
     return box;
   }
 

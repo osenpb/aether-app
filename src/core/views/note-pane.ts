@@ -39,10 +39,32 @@ export class NotePane {
   private states = new Map<string, EditorState>();
   private features: PaneFeatures = { ...NO_FEATURES, blocks: {} };
 
+  /** What is shown next to the note, if anything. */
+  private side: { note: string; closed: () => void } | null = null;
+
   constructor(private actions: PaneActions) {}
+
+  showPanel(note: string, panel: HTMLElement, closed: () => void) {
+    this.closePanel();
+    if (this.path !== note) return closed();
+    this.side = { note, closed };
+    byId("reader").replaceChildren(panel);
+    document.body.classList.add("reading");
+  }
+
+  closePanel() {
+    if (!this.side) return;
+    const { closed } = this.side;
+    this.side = null;
+    byId("reader").replaceChildren();
+    document.body.classList.remove("reading", "reading-split");
+    closed();
+    this.measure();
+  }
 
   show(path: string, text: string) {
     this.path = path;
+    if (this.side && this.side.note !== path) this.closePanel();
     if (isDrawing(text)) return this.showDrawing(text);
     const kept = this.states.get(path);
     const state = kept && kept.doc.toString() === text.replace(/\r\n/g, "\n") ? kept : this.stateFor(path, text);
@@ -71,6 +93,7 @@ export class NotePane {
     this.view?.destroy();
     this.view = null;
     byId("outline").replaceChildren();
+    this.closePanel();
     const box = this.actions.home(message);
     byId("editor").replaceChildren(box);
     byId("words").textContent = byId("chars").textContent = "";
@@ -116,9 +139,19 @@ export class NotePane {
 
   /** Tidies the note as one change, so Ctrl+Z takes it back. False if there was nothing to do. */
   format(): boolean {
+    return this.change(format, "input.format");
+  }
+
+  editNote(note: string, change: (text: string) => string) {
+    if (this.path !== note || !this.view) return false;
+    this.change(change, "input.plugin");
+    return true;
+  }
+
+  private change(to: (text: string) => string, userEvent: string): boolean {
     if (!this.view) return false;
     const before = this.view.state.doc.toString();
-    const after = format(before);
+    const after = to(before);
     if (after === before) return false;
     let from = 0, end = 0;
     while (from < before.length && before[from] === after[from]) from++;
@@ -126,7 +159,7 @@ export class NotePane {
     this.view.dispatch({
       changes: { from, to: before.length - end, insert: after.slice(from, after.length - end) },
       selection: { anchor: samePlace(before, this.view.state.selection.main.head, after) },
-      userEvent: "input.format",
+      userEvent,
     });
     return true;
   }

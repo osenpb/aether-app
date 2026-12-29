@@ -34,6 +34,11 @@ export interface AppAccess {
   addFile(path: string, bytes: ArrayBuffer): Promise<void>;
   /** Asks first, then sends the file to the recycle bin. */
   removeFile(path: string): Promise<void>;
+  /** Opens the note with `panel` next to it, until another note takes its place. */
+  beside(note: string, panel: HTMLElement, closed: () => void): Promise<void>;
+  closeBeside(): void;
+  /** Changes the open note as typing would, so it can be undone; false if it is not the open one. */
+  editNote(note: string, change: (text: string) => string): boolean;
   /** The contents of a file that is not a note. */
   bytes(path: string): Promise<ArrayBuffer>;
   /** A URL to show an image of the vault. */
@@ -81,6 +86,8 @@ export interface PluginParts {
   blocks?: Record<string, RenderBlock>;
   newItems?: NewItem[];
   commands?: PluginCommand[];
+  /** Follows a link to a file the app does not show itself; true if taken care of. */
+  opens?(path: string, anchor: string, app: AppAccess): boolean;
 }
 
 export type ActivatePlugin = (options: Record<string, boolean>) => PluginParts;

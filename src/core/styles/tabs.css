@@ -46,3 +46,10 @@ kbd { font: 12px var(--mono); border: 1px solid var(--border); border-radius: 5p
 .window-buttons #win-close:hover { background: #c42b1c; color: #fff; }
 .window-buttons svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.1; }
 #home { gap: 9px; font-weight: 600; }
+
+/* A panel next to the note, such as a book being read: alone, or sharing the width. */
+#reader { display: none; min-width: 0; min-height: 0; }
+body.reading #reader { display: flex; flex: 1; }
+body.reading #editor, body.reading #outline { display: none; }
+body.reading-split #reader { flex: none; width: var(--reader-width, 58%); }
+body.reading-split #editor { display: block; }

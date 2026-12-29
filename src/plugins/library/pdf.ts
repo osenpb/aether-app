@@ -6,11 +6,13 @@ pdfjs.GlobalWorkerOptions.workerSrc = worker;
 
 const COVER_WIDTH = 360;
 
+export const openDocument = (bytes: ArrayBuffer) => pdfjs.getDocument({
+  data: new Uint8Array(bytes),
+  cMapUrl: "/pdf/cmaps/", cMapPacked: true, standardFontDataUrl: "/pdf/standard_fonts/", wasmUrl: "/pdf/wasm/",
+});
+
 export async function readPdf(bytes: ArrayBuffer) {
-  const task = pdfjs.getDocument({
-    data: new Uint8Array(bytes),
-    cMapUrl: "/pdf/cmaps/", cMapPacked: true, standardFontDataUrl: "/pdf/standard_fonts/", wasmUrl: "/pdf/wasm/",
-  });
+  const task = openDocument(bytes);
   try {
     const document_ = await task.promise;
     const meta = await document_.getMetadata().catch(() => null);

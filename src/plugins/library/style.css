@@ -18,3 +18,6 @@
 .lib-stars { display: flex; }
 .lib .lib-stars button { padding: 0 1px; font-size: 14px; color: var(--faint); opacity: .55; }
 .lib .lib-stars button.on { color: var(--warn); opacity: 1; }
+.lib-foot { display: flex; align-items: center; justify-content: space-between; }
+.lib .lib-notes { padding: 1px 7px; font-size: 11.5px; color: var(--muted); }
+.lib .lib-notes:hover { background: var(--raised); color: var(--text); }
