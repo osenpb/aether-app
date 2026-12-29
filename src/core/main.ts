@@ -277,6 +277,7 @@ const explorer = createExplorer({
   search: (query) => backend.search(query),
   read: (path) => backend.read(path),
   galleries: () => backend.containing("```aether-assets"),
+  resources: () => backend.containing("```aether-resources"),
   open: (path, newTab) => void workspace.open(path, newTab),
   newNote,
   newFolder: (folder) => void newFolder(folder),

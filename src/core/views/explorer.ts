@@ -13,6 +13,8 @@ export interface ExplorerHost extends Omit<TreeActions, "startRename"> {
   read(path: string): Promise<string>;
   /** Notes that hold the gallery of their folder. */
   galleries(): Promise<string[]>;
+  /** Notes that hold a list of resources. */
+  resources(): Promise<string[]>;
   rename(path: string, name: string, isNote: boolean): void;
 }
 
@@ -40,6 +42,7 @@ export function createExplorer(host: ExplorerHost) {
     list.replaceChildren(tree(notes, folders, (path, newTab) => host.open(path, newTab), opened, host.looks()));
     markActive();
     void markGalleries();
+    void markResources();
   }
 
   async function markGalleries() {
@@ -47,6 +50,11 @@ export function createExplorer(host: ExplorerHost) {
       const folder = note.slice(0, Math.max(note.lastIndexOf("/"), 0));
       list.querySelector(`details[data-folder="${CSS.escape(folder)}"]`)?.classList.add("gallery");
     }
+  }
+
+  async function markResources() {
+    for (const note of await host.resources())
+      list.querySelector(`button[data-path="${CSS.escape(note)}"]`)?.classList.add("resources");
   }
 
   async function search() {

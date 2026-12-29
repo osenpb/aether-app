@@ -76,3 +76,5 @@ details.gallery > summary span::before { content: ""; display: inline-block; wid
 .hit mark { background: color-mix(in srgb, var(--link) 30%, transparent); color: var(--strong); border-radius: 3px; }
 body[data-view="search"] #quicklists { display: none; }
 details.pictures > summary span:last-of-type::after { content: "imgs"; margin-left: 8px; padding: 0 5px; font-size: 10px; font-weight: 500; color: var(--faint); border: 1px solid var(--border); border-radius: 5px; vertical-align: 1px; }
+/* A chain link before the notes that keep resources. */
+#list button.resources::before { content: ""; flex: none; width: 13px; height: 13px; margin-right: -3px; background: var(--link); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E") center / contain no-repeat; }
