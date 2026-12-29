@@ -1,6 +1,6 @@
 // Start-up: builds the pieces and connects them. No behaviour of its own.
 import { DIARY_TEXT, diaryPath } from "../lib/diary";
-import { renderRail } from "./views/rail";
+import { markRail, renderRail } from "./views/rail";
 import { safeName } from "../lib/assets";
 import { resolveLink } from "../lib/links";
 import { isPicturesFolder, pastedName, picturesFor } from "../lib/pictures";
@@ -219,6 +219,7 @@ const workspace = new Workspace(backend, {
     if (open) localStorage.setItem(recentKey(), JSON.stringify(visit(recent(), open)));
     explorer.markActive();
     quickLists();
+    markRail();
   },
   entriesChanged() {
     const switched = vault !== workspace.root;
@@ -266,10 +267,10 @@ async function applySettings({ appearance, editor, plugins: chosen }: Settings) 
     .map((c) => ({ label: c.label, keys: c.keys!, run: () => c.run(app) })));
   pane.configure({ ...editor, ...parts });
   renderRail([
-    { label: "Inicio", keys: "Alt+Inicio", icon: "M4 11l8-7 8 7M6 10v10h12V10", run: () => void workspace.home() },
-    { label: "Buscar notas y carpetas", keys: "Ctrl+Shift+F", icon: "M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM16 16l4 4", run: search },
-    { label: "Bitácora de hoy", keys: "Ctrl+Shift+D", icon: "M6 4h13v16H6zM6 4v16M3 8h3M3 12h3M3 16h3M10 9h5M10 13h5", run: () => void today() },
-    ...commands.filter((c) => c.icon).map((c) => ({ label: c.label, keys: c.keys, icon: c.icon!, run: () => c.run(app) })),
+    { label: "Inicio", keys: "Alt+Inicio", icon: "M4 11l8-7 8 7M6 10v10h12V10", run: () => void workspace.home(), active: () => !workspace.tabs.active },
+    { label: "Buscar notas y carpetas", keys: "Ctrl+Shift+F", icon: "M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM16 16l4 4", run: search, active: () => document.body.dataset.view === "search" && !document.body.classList.contains("no-sidebar") },
+    { label: "Bitácora de hoy", keys: "Ctrl+Shift+D", icon: "M6 4h13v16H6zM6 4v16M3 8h3M3 12h3M3 16h3M10 9h5M10 13h5", run: () => void today(), active: () => workspace.tabs.active === diaryPath(workspace.entries.folders, new Date()).path },
+    ...commands.filter((c) => c.icon).map((c) => ({ label: c.label, keys: c.keys, icon: c.icon!, run: () => c.run(app), active: () => !!workspace.tabs.active && !!c.shows?.(workspace.tabs.active, app) })),
   ]);
   // The start page lists what the plugins can create.
   if (!workspace.tabs.active && workspace.root) pane.empty("Elige una nota");
@@ -450,7 +451,6 @@ byId("view-files").onclick = () => {
   layout.showView("files");
   explorer.clearSearch();
 };
-byId("view-search").onclick = search;
 byId("help").onclick = () => shortcutsDialog(shortcutList());
 byId("settings").onclick = openSettings;
 byId("width").onclick = () => settings.update((s) => (s.appearance.readableWidth = !s.appearance.readableWidth));
@@ -465,5 +465,7 @@ await backend.onClose(async () => {
   return workspace.flush();
 });
 
+// The side bar changes what it shows from several places.
+new MutationObserver(markRail).observe(document.body, { attributeFilter: ["class", "data-view"] });
 layout.showView("files");
 pane.empty((await workspace.load()) ? "Elige una nota" : "Abre una carpeta para empezar");

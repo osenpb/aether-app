@@ -73,6 +73,8 @@ export interface PluginCommand {
   icon?: string;
   /** A short label: the command is also offered next to text selected in a PDF. */
   onSelection?: string;
+  /** Whether the open note is this command's place, to mark its button. */
+  shows?(path: string, app: AppAccess): boolean;
   run(app: AppAccess): void;
 }
 

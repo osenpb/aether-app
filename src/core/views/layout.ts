@@ -68,7 +68,6 @@ export function createLayout(resized: () => void) {
       apply();
       document.body.dataset.view = view;
       byId("view-files").classList.toggle("active", view === "files");
-      byId("view-search").classList.toggle("active", view === "search");
     },
   };
 }
